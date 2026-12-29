@@ -1,0 +1,5 @@
+{"when":"2026-12-29T17:09:30.091Z","task":"R1","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":398,"file":"/home/claude/llmbench/work/r2-opus-python/sol/R1.py"}
+{"when":"2026-12-29T17:09:34.466Z","task":"R2","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":529,"file":"/home/claude/llmbench/work/r2-opus-python/sol/R2.py"}
+{"when":"2026-12-29T17:09:45.168Z","task":"R3","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":784,"file":"/home/claude/llmbench/work/r2-opus-python/sol/R3.py"}
+{"when":"2026-12-29T17:09:49.895Z","task":"R4","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":663,"file":"/home/claude/llmbench/work/r2-opus-python/sol/R4.py"}
+{"when":"2026-12-29T17:09:53.567Z","task":"R5","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":414,"file":"/home/claude/llmbench/work/r2-opus-python/sol/R5.py"}

@@ -1,0 +1,26 @@
+rt_process Alarm, mailbox: 4, memory: 512.bytes do
+  state lit = 0
+  state hi = 0
+  state lo = 0
+  on {:pressure, p}, every: 1.ms, deadline: 10.ms do
+    if p > 800 do
+      hi = hi + 1
+    else
+      hi = 0
+    end
+    if p < 700 do
+      lo = lo + 1
+    else
+      lo = 0
+    end
+    if lit == 0 and hi >= 5 do
+      lit = 1
+      act :alarm, 1
+    else
+      if lit == 1 and lo >= 20 do
+        lit = 0
+        act :alarm, 0
+      end
+    end
+  end
+end

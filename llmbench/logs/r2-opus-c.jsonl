@@ -1,0 +1,5 @@
+{"when":"2026-12-29T17:09:30.550Z","task":"R1","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":445,"file":"/home/claude/llmbench/work/r2-opus-c/sol/R1.c"}
+{"when":"2026-12-29T17:09:37.169Z","task":"R2","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":602,"file":"/home/claude/llmbench/work/r2-opus-c/sol/R2.c"}
+{"when":"2026-12-29T17:09:48.807Z","task":"R3","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":430,"file":"/home/claude/llmbench/work/r2-opus-c/sol/R3.c"}
+{"when":"2026-12-29T17:09:56.454Z","task":"R4","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":669,"file":"/home/claude/llmbench/work/r2-opus-c/sol/R4.c"}
+{"when":"2026-12-29T17:10:04.260Z","task":"R5","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":612,"file":"/home/claude/llmbench/work/r2-opus-c/sol/R5.c"}

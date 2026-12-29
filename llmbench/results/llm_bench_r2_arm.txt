@@ -1,0 +1,43 @@
+=== LLM BENCH (Arm, 150 MHz, C and Pulse): 40 programs, printout 2 ===
+lang model task events worst_cycles mean_cycles actions ok
+R c haiku R1 5000 42 29.2 10 OK
+R c haiku R2 5000 348 50.8 500 OK
+R c haiku R3 5000 1897 1356.8 484 OK
+R c haiku R4 5000 51 33.0 350 OK
+R c haiku R5 5000 145 114.4 146 OK
+R pulse haiku R1 5000 704 662.1 10 OK
+R pulse haiku R2 5000 2587 853.5 500 OK
+R pulse haiku R3 5000 2201 1838.0 484 OK
+R pulse haiku R4 5000 693 650.0 350 OK
+R pulse haiku R5 5000 1029 891.1 146 OK
+R c opus R1 5000 44 31.1 10 OK
+R c opus R2 5000 346 54.2 500 OK
+R c opus R3 5000 234455 4227.6 485 OK
+R c opus R4 5000 52 33.3 350 OK
+R c opus R5 5000 139 109.8 146 OK
+R pulse opus R1 5000 689 650.3 10 OK
+R pulse opus R2 5000 1881 774.3 500 OK
+R pulse opus R3 5000 2042 1624.6 484 OK
+R pulse opus R4 5000 697 654.7 350 OK
+R pulse opus R5 5000 1020 886.3 146 OK
+R c sonnet R1 5000 42 31.9 10 OK
+R c sonnet R2 5000 455 56.0 500 OK
+R c sonnet R3 5000 11467 4119.1 485 OK
+R c sonnet R4 5000 52 31.6 350 OK
+R c sonnet R5 5000 141 112.5 146 OK
+R pulse sonnet R1 5000 693 652.6 10 OK
+R pulse sonnet R2 5000 1727 764.8 500 OK
+R pulse sonnet R3 5000 3348 1626.9 485 OK
+R pulse sonnet R4 5000 697 651.1 350 OK
+R pulse sonnet R5 5000 1023 884.9 146 OK
+R pulse reference R1 5000 688 651.2 10 OK
+R c reference R1 5000 41 31.9 10 OK
+R pulse reference R2 5000 1779 765.0 500 OK
+R c reference R2 5000 339 46.0 500 OK
+R pulse reference R3 5000 3341 1621.2 485 OK
+R c reference R3 5000 42042 766.3 485 OK
+R pulse reference R4 5000 698 653.1 350 OK
+R c reference R4 5000 54 36.2 350 OK
+R pulse reference R5 5000 1012 875.0 146 OK
+R c reference R5 5000 131 100.3 146 OK
+=== end ===

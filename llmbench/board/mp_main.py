@@ -8,7 +8,7 @@ def say(s):
     print(s); uart.write(s + '\n')
 time.sleep_ms(3000)
 res = []
-for name, model, task in progs.PROGS:
+for name, model, task, want_n, want_sum in progs.PROGS:
     tr = __import__('tr_' + task); mod = __import__(name)
     st = [0, 0]
     def act(a, v, st=st, acts=tr.ACTS):
@@ -17,13 +17,13 @@ for name, model, task in progs.PROGS:
     worst = 0; total = 0; n = 0; data = tr.DATA; nf = tr.NF; msgs = tr.MSGS; unpack = struct.unpack_from; diff = time.ticks_diff; us = time.ticks_us
     for L in range(LOOPS):
         for i in range(tr.N):
-            t, m, _, a0, a1, a2 = unpack('<ibbhhh', data, i * 14)
+            t, m, _, a0, a1, a2 = unpack('<ibbiii', data, i * 18)
             k = nf[m]; a = (a0,) if k == 1 else (a0, a1) if k == 2 else (a0, a1, a2)
             msg = msgs[m]; now = t + L * tr.SPAN
             t0 = us(); mod.handle(msg, a, now); d = diff(us(), t0)
             total += d; n += 1
             if d > worst: worst = d
-    ok = st[0] == tr.WANT_N and st[1] == tr.WANT_SUM
+    ok = st[0] == want_n and st[1] == want_sum
     res.append((model, task, n, worst, total / n, st[0], 'OK' if ok else 'WRONG'))
 r = 0
 while True:

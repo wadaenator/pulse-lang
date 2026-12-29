@@ -1,0 +1,43 @@
+rt_process Parser, mailbox: 8, memory: 1.kb do
+  state st = 0
+  state len = 0
+  state cnt = 0
+  state total = 0
+
+  on {:byte, b}, every: 1.ms, deadline: 5.ms do
+    if b == 255 do
+      st = 1
+      cnt = 0
+      total = 0
+    else
+      if st == 1 do
+        if b == 0 or b > 16 do
+          act :bad, 0
+          st = 0
+        else
+          len = b
+          cnt = 0
+          total = 0
+          st = 2
+        end
+      else
+        if st == 2 do
+          total = total + b
+          cnt = cnt + 1
+          if cnt >= len do
+            st = 3
+          end
+        else
+          if st == 3 do
+            if b == total % 255 do
+              act :packet, total
+            else
+              act :bad, len
+            end
+            st = 0
+          end
+        end
+      end
+    end
+  end
+end

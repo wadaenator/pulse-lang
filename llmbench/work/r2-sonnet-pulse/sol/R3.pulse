@@ -1,0 +1,28 @@
+rt_process Ctl, mailbox: 16, memory: 1.kb do
+  state base_v = 0
+  state k = 2000
+  state s = 0
+
+  on {:touch, x}, every: 5.ms, deadline: 1.ms do
+    act :ack, x
+  end
+
+  on {:block, base}, every: 100.ms, deadline: 1.ms do
+    base_v = base
+    k = 0
+    s = 0
+  end
+
+  on {:tick, n}, every: 2.ms, deadline: 1.ms do
+    if k < 2000 do
+      repeat 100 as i do
+        j = k + i
+        s = s + ((base_v + j * j) % 1009) * (j % 7 + 1)
+      end
+      k = k + 100
+      if k == 2000 do
+        act :sum, s
+      end
+    end
+  end
+end

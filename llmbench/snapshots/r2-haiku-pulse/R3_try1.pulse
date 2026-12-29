@@ -1,0 +1,28 @@
+rt_process Busy, mailbox: 8, memory: 1.kb do
+  state base = 0
+  state k = 2001
+  state acc = 0
+
+  on {:touch, x}, every: 5.ms, deadline: 1.ms do
+    act :ack, x
+  end
+
+  on {:block, b}, every: 100.ms, deadline: 100.ms do
+    base = b
+    k = 0
+    acc = 0
+  end
+
+  on {:tick, n}, every: 2.ms, deadline: 1.ms do
+    repeat 50 as j do
+      if k < 2000 do
+        acc = acc + ((base + k * k) % 1009) * (k % 7 + 1)
+        k = k + 1
+      end
+    end
+    if k == 2000 do
+      act :sum, acc
+      k = 2001
+    end
+  end
+end

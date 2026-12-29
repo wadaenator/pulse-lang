@@ -1,0 +1,34 @@
+rt_process Reflex, mailbox: 8, memory: 1.kb do
+  on {:touch, x}, every: 5.ms, deadline: 1.ms do
+    act :ack, x
+  end
+end
+
+rt_process Checksum, mailbox: 8, memory: 1.kb do
+  state b = 0
+  state pos = 2000
+  state acc = 0
+
+  on {:block, base}, every: 100.ms, deadline: 100.ms do
+    r = base % 1009
+    if r < 0 do
+      r = r + 1009
+    end
+    b = r
+    pos = 0
+    acc = 0
+  end
+
+  on {:tick, n}, every: 2.ms, deadline: 1.ms do
+    if pos < 2000 do
+      repeat 50 as j do
+        k = pos + j
+        acc = acc + ((b + k * k) % 1009) * (k % 7 + 1)
+      end
+      pos = pos + 50
+      if pos >= 2000 do
+        act :sum, acc
+      end
+    end
+  end
+end

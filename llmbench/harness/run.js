@@ -2,12 +2,12 @@
 // Benchmark harness: node run.js <task id> <pulse|c|python> <solution file>
 // Checks one solution against its task and logs the attempt. At most 5 attempts per task.
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
-const { T, trace, expected } = require('./tasks');
+const { ALL: T, trace, expected } = require('./tasks');
 const PULSE = require('path').join(__dirname, '..', '..'), MAX = 5;
 const [id, lang, file] = process.argv.slice(2);
 const task = T.find(t => t.id === id || t.name === id);
 const say = s => process.stdout.write(s + '\n');
-if (!task || !['pulse', 'c', 'python'].includes(lang) || !file) { say('usage: node run.js <task 01-12> <pulse|c|python> <file>'); process.exit(2); }
+if (!task || !['pulse', 'c', 'python'].includes(lang) || !file) { say('usage: node run.js <task 01-12 or R1-R5> <pulse|c|python> <file>'); process.exit(2); }
 const who = process.env.BENCH_AGENT || path.basename(process.cwd());
 const logf = path.join(__dirname, '..', 'logs', who + '.jsonl');
 const prior = fs.existsSync(logf) ? fs.readFileSync(logf, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse).filter(r => r.task === task.id && r.lang === lang) : [];
@@ -19,6 +19,21 @@ const at = new Map(ev.map(e => [e[0], e[1]]));
 let got = [], kind = 'ok', msg = '';
 
 function check() {
+  if (task.check === 'props') return task.props(ev, got);
+  if (task.check === 'perAction') {
+    for (const a of task.acts) {
+      const W = want.filter(x => x[1] === a), G = got.filter(x => x[1] === a);
+      for (let i = 0; i < Math.max(W.length, G.length); i++) {
+        const w = W[i], g = G[i];
+        if (!g) return `only ${G.length} ${a} actions, expected ${W.length}; the first missing one is ${a} ${w[2]} for the message at ${w[0]} ms`;
+        if (!w) return `${G.length} ${a} actions, expected ${W.length}; the first extra one is ${a} ${g[2]} at ${g[0]} ms`;
+        const lim = resp[at.get(w[0])];
+        if (g[2] !== w[2]) return `${a} number ${i + 1}: expected value ${w[2]} for the message at ${w[0]} ms, got ${g[2]} at ${g[0]} ms`;
+        if (g[0] < w[0] - 1e-9 || g[0] > w[0] + lim) return `${a} number ${i + 1}: expected between ${w[0]} and ${w[0] + lim} ms, came at ${g[0]} ms`;
+      }
+    }
+    return '';
+  }
   for (let i = 0; i < Math.max(want.length, got.length); i++) {
     const w = want[i], g = got[i];
     if (!g) return `only ${got.length} actions, expected ${want.length}; the first missing one is ${w[1]} ${w[2]} at ${w[0]} ms`;

@@ -108,6 +108,7 @@ On each reading v: previous = y; y = y + (v - y) / 4, truncated toward zero. If 
   trace(r) { const ev = []; let base = 200; for (let t = 0; t < 10000; t++) { if (t % 50 === 0) base = r() < .5 ? ri(r, 100, 450) : ri(r, 520, 900); ev.push([t, 'raw', [clamp(base + ri(r, -150, 150), 0, 1000)]]); } return ev; },
   ref(ev, act) { let y = 0, hold = 0; for (const [t, , [v]] of ev) { const p = y; y = y + tdiv(v - y, 4); if (p < 500 && y >= 500 && t >= hold) { act(t, 'trigger', y); hold = t + 100; } } } });
 
-function trace(task) { return task.trace(rng(parseInt(task.id) * 7919 + 1)); }
+function trace(task) { return task.trace(rng(task.seed != null ? task.seed : parseInt(task.id) * 7919 + 1)); }
 function expected(task) { const out = []; task.ref(trace(task), (t, a, v) => out.push([t, a, v])); return out; }
-module.exports = { T, trace, expected, tdiv };
+const ALL = T.concat(require('./tasks2').T2);
+module.exports = { T, ALL, trace, expected, tdiv };

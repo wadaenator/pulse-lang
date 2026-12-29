@@ -1,0 +1,22 @@
+rt_process Timers, mailbox: 8, memory: 1.kb do
+  state expiry[8] = 0
+  state running[8] = 0
+
+  on {:start, id, ms}, every: 3.ms, deadline: 3.ms do
+    expiry[id] = now + ms
+    running[id] = 1
+  end
+
+  on {:cancel, id}, every: 3.ms, deadline: 3.ms do
+    running[id] = 0
+  end
+
+  on {:tick, n}, every: 2.ms, deadline: 3.ms do
+    repeat 8 as i do
+      if running[i] == 1 and expiry[i] <= now do
+        act :expired, i
+        running[i] = 0
+      end
+    end
+  end
+end

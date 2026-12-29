@@ -1,0 +1,26 @@
+rt_process Alarm, mailbox: 8, memory: 512.bytes do
+  state high = 0
+  state low = 0
+  state armed = 0
+
+  on {:pressure, p}, every: 1.ms, deadline: 10.ms do
+    if p > 800 do
+      high = min(high + 1, 1000)
+    else
+      high = 0
+    end
+    if p < 700 do
+      low = min(low + 1, 1000)
+    else
+      low = 0
+    end
+    if armed == 0 and high >= 5 do
+      armed = 1
+      act :alarm, 1
+    end
+    if armed == 1 and low >= 20 do
+      armed = 0
+      act :alarm, 0
+    end
+  end
+end

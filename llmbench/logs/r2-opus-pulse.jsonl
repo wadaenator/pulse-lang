@@ -1,0 +1,6 @@
+{"when":"2026-12-29T17:09:28.035Z","task":"R1","lang":"pulse","attempt":1,"pass":false,"kind":"refused","msg":"Line 2: expected \"id\" but found \"on\"","bytes":546,"file":"/home/claude/llmbench/work/r2-opus-pulse/sol/R1.pulse"}
+{"when":"2026-12-29T17:09:31.464Z","task":"R1","lang":"pulse","attempt":2,"pass":true,"kind":"ok","msg":"","bytes":554,"file":"/home/claude/llmbench/work/r2-opus-pulse/sol/R1.pulse"}
+{"when":"2026-12-29T17:09:38.176Z","task":"R2","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":588,"file":"/home/claude/llmbench/work/r2-opus-pulse/sol/R2.pulse"}
+{"when":"2026-12-29T17:09:51.416Z","task":"R3","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":655,"file":"/home/claude/llmbench/work/r2-opus-pulse/sol/R3.pulse"}
+{"when":"2026-12-29T17:10:00.018Z","task":"R4","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":804,"file":"/home/claude/llmbench/work/r2-opus-pulse/sol/R4.pulse"}
+{"when":"2026-12-29T17:10:05.591Z","task":"R5","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":535,"file":"/home/claude/llmbench/work/r2-opus-pulse/sol/R5.pulse"}

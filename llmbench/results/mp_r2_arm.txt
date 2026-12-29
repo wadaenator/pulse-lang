@@ -1,0 +1,23 @@
+=== LLM BENCH (MicroPython Arm, 150 MHz, plain bytecode): 20 programs, printout 1 ===
+lang model task events worst_us mean_us actions ok
+R python haiku R1 5000 140 32.5 10 OK
+R python haiku R2 5000 476 66.3 500 OK
+R python haiku R3 5000 720 479.0 484 OK
+R python haiku R4 5000 103 36.2 350 OK
+R python haiku R5 5000 279 63.0 146 OK
+R python opus R1 5000 139 35.2 10 OK
+R python opus R2 5000 479 67.7 500 OK
+R python opus R3 5000 788 341.5 485 OK
+R python opus R4 5000 107 36.8 350 OK
+R python opus R5 5000 259 61.1 146 OK
+R python sonnet R1 5000 150 38.0 10 OK
+R python sonnet R2 5000 446 63.2 500 OK
+R python sonnet R3 5000 437 272.4 484 OK
+R python sonnet R4 5000 6279 33.9 350 OK
+R python sonnet R5 5000 264 63.4 146 OK
+R python reference R1 5000 133 30.5 10 OK
+R python reference R2 5000 220 44.4 500 OK
+R python reference R3 5000 528 339.1 484 OK
+R python reference R4 5000 110 34.6 350 OK
+R python reference R5 5000 264 64.6 146 OK
+=== end ===

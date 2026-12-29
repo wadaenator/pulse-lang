@@ -1,0 +1,40 @@
+rt_process Rx, mailbox: 8, memory: 512.bytes do
+  state st = 0
+  state len = 0
+  state got = 0
+  state s = 0
+  on {:byte, b}, every: 1.ms, deadline: 5.ms do
+    if b == 255 do
+      st = 1
+    else
+      if st == 1 do
+        if b < 1 or b > 16 do
+          act :bad, 0
+          st = 0
+        else
+          len = b
+          got = 0
+          s = 0
+          st = 2
+        end
+      else
+        if st == 2 do
+          s = s + b
+          got = got + 1
+          if got == len do
+            st = 3
+          end
+        else
+          if st == 3 do
+            if s % 255 == b do
+              act :packet, s
+            else
+              act :bad, len
+            end
+            st = 0
+          end
+        end
+      end
+    end
+  end
+end

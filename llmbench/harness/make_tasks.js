@@ -1,5 +1,5 @@
 // Writes one task description per task, shared by all languages.
-const fs = require('fs'), { T } = require('./tasks');
+const fs = require('fs'), { ALL: T } = require('./tasks');
 fs.mkdirSync(__dirname + '/../tasks', { recursive: true });
 for (const t of T) {
   const msgs = t.msgs.map(m => `| \`${m.name}\` | ${m.fields.map(f => '`' + f + '`').join(', ')} | ${m.note}${m.burst ? '' : ''} | ${m.response} ms |`).join('\n');

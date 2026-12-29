@@ -1,0 +1,27 @@
+rt_process Med, mailbox: 4, memory: 512.bytes do
+  state w[9] = 0
+  state n = 0
+  on {:sample, v}, every: 1.ms, deadline: 10.ms do
+    w[n % 9] = v
+    n = n + 1
+    if n % 10 == 0 do
+      m = 0
+      repeat 9 as i do
+        below = 0
+        same = 0
+        repeat 9 as j do
+          if w[j] < w[i] do
+            below = below + 1
+          end
+          if w[j] == w[i] and j < i do
+            same = same + 1
+          end
+        end
+        if below + same == 4 do
+          m = w[i]
+        end
+      end
+      act :median, m
+    end
+  end
+end

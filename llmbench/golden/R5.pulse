@@ -1,0 +1,17 @@
+rt_process Tm, mailbox: 8, memory: 512.bytes do
+  state exp[8] = -1
+  on {:start, id, ms}, every: 3.ms, deadline: 3.ms do
+    exp[id] = now + ms
+  end
+  on {:cancel, id}, every: 3.ms, deadline: 3.ms do
+    exp[id] = -1
+  end
+  on {:tick, n}, every: 2.ms, deadline: 3.ms do
+    repeat 8 as i do
+      if exp[i] >= 0 and exp[i] <= now do
+        act :expired, i
+        exp[i] = -1
+      end
+    end
+  end
+end

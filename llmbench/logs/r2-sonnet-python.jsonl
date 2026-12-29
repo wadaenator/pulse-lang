@@ -1,0 +1,5 @@
+{"when":"2026-12-29T17:09:36.568Z","task":"R1","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":377,"file":"/home/claude/llmbench/work/r2-sonnet-python/sol/R1.py"}
+{"when":"2026-12-29T17:09:36.658Z","task":"R2","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":432,"file":"/home/claude/llmbench/work/r2-sonnet-python/sol/R2.py"}
+{"when":"2026-12-29T17:09:36.754Z","task":"R3","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":514,"file":"/home/claude/llmbench/work/r2-sonnet-python/sol/R3.py"}
+{"when":"2026-12-29T17:09:36.835Z","task":"R4","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":599,"file":"/home/claude/llmbench/work/r2-sonnet-python/sol/R4.py"}
+{"when":"2026-12-29T17:09:36.913Z","task":"R5","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":343,"file":"/home/claude/llmbench/work/r2-sonnet-python/sol/R5.py"}

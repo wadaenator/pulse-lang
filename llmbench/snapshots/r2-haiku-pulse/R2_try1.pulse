@@ -1,0 +1,26 @@
+rt_process Median, mailbox: 4, memory: 1.kb do
+  state buf[16] = 0
+  state count = 0
+
+  on {:sample, v}, every: 1.ms, deadline: 10.ms do
+    count = count + 1
+    buf[count % 16] = v
+    if count % 10 == 0 do
+      med = 0
+      repeat 9 as a do
+        va = buf[(count - a) % 16]
+        rank = 0
+        repeat 9 as b do
+          vb = buf[(count - b) % 16]
+          if vb < va or (vb == va and b < a) do
+            rank = rank + 1
+          end
+        end
+        if rank == 4 do
+          med = va
+        end
+      end
+      act :median, med
+    end
+  end
+end

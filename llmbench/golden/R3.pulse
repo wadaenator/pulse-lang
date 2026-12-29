@@ -1,0 +1,26 @@
+rt_process Fast, mailbox: 4, memory: 512.bytes do
+  on {:touch, x}, every: 5.ms, deadline: 1.ms do
+    act :ack, x
+  end
+end
+rt_process Slow, mailbox: 4, memory: 512.bytes do
+  state base = 0
+  state k = 2000
+  state s = 0
+  on {:block, b}, every: 100.ms, deadline: 100.ms do
+    base = b
+    k = 0
+    s = 0
+  end
+  on {:tick, n}, every: 2.ms, deadline: 1.ms do
+    if k < 2000 do
+      repeat 100 as j do
+        s = s + ((base + (k + j) * (k + j)) % 1009) * ((k + j) % 7 + 1)
+      end
+      k = k + 100
+      if k == 2000 do
+        act :sum, s
+      end
+    end
+  end
+end

@@ -1,0 +1,5 @@
+{"when":"2026-12-29T17:09:58.513Z","task":"R1","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":728,"file":"/home/claude/llmbench/work/r2-haiku-python/sol/R1.py"}
+{"when":"2026-12-29T17:10:01.427Z","task":"R2","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":616,"file":"/home/claude/llmbench/work/r2-haiku-python/sol/R2.py"}
+{"when":"2026-12-29T17:10:01.659Z","task":"R3","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":883,"file":"/home/claude/llmbench/work/r2-haiku-python/sol/R3.py"}
+{"when":"2026-12-29T17:10:04.890Z","task":"R4","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":748,"file":"/home/claude/llmbench/work/r2-haiku-python/sol/R4.py"}
+{"when":"2026-12-29T17:10:05.144Z","task":"R5","lang":"python","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":408,"file":"/home/claude/llmbench/work/r2-haiku-python/sol/R5.py"}
