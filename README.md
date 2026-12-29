@@ -20,6 +20,17 @@ an ESP32-2432S028 "Cheap Yellow Display".
 | Worst reflex bound proved by the compiler | 26.5 µs (Arm), 29.8 µs (RISC-V), against a 5 ms deadline |
 | Scheduler dispatch | 733 cycles worst case, independent of how full the queue is |
 
+## Live page
+
+`site/` is the live simulation: the cat in its garden, with buttons to switch the scheduler, throw threats,
+slow time down and edit the brain's Pulse code in the page. It needs no build step:
+
+    cd site && python3 -m http.server 8000    # then open http://localhost:8000
+
+Once the repository is public it can also be served with GitHub Pages (Settings, Pages, branch `main`), at
+`https://wadaenator.github.io/pulse-lang/site/`. The page uses its own copy of the compiler and simulator
+from the first prototype; it runs the brain without a chip profile, so the results match Experiment 1.
+
 ## Layout
 
 | Path | What it is |
