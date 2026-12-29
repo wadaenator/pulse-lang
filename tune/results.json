@@ -1,0 +1,2642 @@
+[
+ {
+  "flags": "-O0",
+  "cat": {
+   "size": 1594,
+   "h": {
+    "Fear:loom": {
+     "lo": 37,
+     "slo": 7,
+     "hi": 411,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 33,
+     "slo": 9,
+     "hi": 115,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 33,
+     "slo": 9,
+     "hi": 107,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 67,
+     "slo": 7,
+     "hi": 67,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 25,
+     "slo": 6,
+     "hi": 25,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 27,
+     "slo": 8,
+     "hi": 27,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 3131,
+     "slo": 292,
+     "hi": 3313,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 1510,
+   "h": {
+    "Bench:base": {
+     "lo": 875,
+     "slo": 55,
+     "hi": 875,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 1594,
+     "slo": 207,
+     "hi": 1594,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 5668,
+     "slo": 407,
+     "hi": 5692,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 2876,
+     "slo": 105,
+     "hi": 2876,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 1442,
+     "slo": 157,
+     "hi": 1792,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 2460,
+     "slo": 207,
+     "hi": 2492,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 15120,
+     "slo": 805,
+     "hi": 15644,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 6126,
+     "slo": 255,
+     "hi": 6126,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 3525,
+     "slo": 155,
+     "hi": 3525,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 15,
+     "slo": 5,
+     "hi": 15,
+     "shi": 5,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O1",
+  "cat": {
+   "size": 1076,
+   "h": {
+    "Fear:loom": {
+     "lo": 6,
+     "slo": 7,
+     "hi": 122,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 12,
+     "slo": 9,
+     "hi": 32,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 12,
+     "slo": 9,
+     "hi": 27,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 15,
+     "slo": 7,
+     "hi": 15,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 10,
+     "slo": 8,
+     "hi": 10,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 494,
+     "slo": 292,
+     "hi": 516,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 766,
+   "h": {
+    "Bench:base": {
+     "lo": 157,
+     "slo": 55,
+     "hi": 157,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 312,
+     "slo": 207,
+     "hi": 312,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 177,
+     "slo": 407,
+     "hi": 177,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 412,
+     "slo": 105,
+     "hi": 412,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 266,
+     "slo": 207,
+     "hi": 316,
+     "shi": 158,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 362,
+     "slo": 207,
+     "hi": 362,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 3968,
+     "slo": 805,
+     "hi": 4192,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 631,
+     "slo": 255,
+     "hi": 631,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 424,
+     "slo": 155,
+     "hi": 424,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 0,
+     "slo": 5,
+     "hi": 0,
+     "shi": 0,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O2",
+  "cat": {
+   "size": 974,
+   "h": {
+    "Fear:loom": {
+     "lo": 7,
+     "slo": 7,
+     "hi": 110,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 11,
+     "slo": 9,
+     "hi": 34,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 11,
+     "slo": 9,
+     "hi": 26,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 16,
+     "slo": 7,
+     "hi": 16,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 11,
+     "slo": 8,
+     "hi": 11,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 409,
+     "slo": 292,
+     "hi": 431,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 596,
+   "h": {
+    "Bench:base": {
+     "lo": 4,
+     "slo": 55,
+     "hi": 4,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 259,
+     "slo": 207,
+     "hi": 259,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 23,
+     "slo": 407,
+     "hi": 23,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 160,
+     "slo": 105,
+     "hi": 160,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 312,
+     "slo": 207,
+     "hi": 412,
+     "shi": 157,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 260,
+     "slo": 207,
+     "hi": 260,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 3332,
+     "slo": 805,
+     "hi": 3523,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 468,
+     "slo": 255,
+     "hi": 468,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 267,
+     "slo": 155,
+     "hi": 267,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 0,
+     "slo": 5,
+     "hi": 0,
+     "shi": 0,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O3",
+  "cat": {
+   "size": 1054,
+   "h": {
+    "Fear:loom": {
+     "lo": 7,
+     "slo": 7,
+     "hi": 81,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 11,
+     "slo": 9,
+     "hi": 34,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 11,
+     "slo": 9,
+     "hi": 26,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 16,
+     "slo": 7,
+     "hi": 16,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 11,
+     "slo": 8,
+     "hi": 11,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 429,
+     "slo": 292,
+     "hi": 478,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 674,
+   "h": {
+    "Bench:base": {
+     "lo": 4,
+     "slo": 55,
+     "hi": 4,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 259,
+     "slo": 207,
+     "hi": 259,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 23,
+     "slo": 407,
+     "hi": 23,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 160,
+     "slo": 105,
+     "hi": 160,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 13,
+     "slo": 157,
+     "hi": 21,
+     "shi": 192,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 260,
+     "slo": 207,
+     "hi": 260,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 1944,
+     "slo": 805,
+     "hi": 2024,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 467,
+     "slo": 255,
+     "hi": 467,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 267,
+     "slo": 155,
+     "hi": 267,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 0,
+     "slo": 5,
+     "hi": 0,
+     "shi": 0,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-Os",
+  "cat": {
+   "size": 706,
+   "h": {
+    "Fear:loom": {
+     "lo": 6,
+     "slo": 7,
+     "hi": 115,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 22,
+     "slo": 9,
+     "hi": 48,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 22,
+     "slo": 9,
+     "hi": 42,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 18,
+     "slo": 7,
+     "hi": 18,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 9,
+     "slo": 8,
+     "hi": 9,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 695,
+     "slo": 292,
+     "hi": 721,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 568,
+   "h": {
+    "Bench:base": {
+     "lo": 4,
+     "slo": 55,
+     "hi": 4,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 259,
+     "slo": 207,
+     "hi": 259,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 33,
+     "slo": 407,
+     "hi": 33,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 160,
+     "slo": 105,
+     "hi": 160,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 262,
+     "slo": 157,
+     "hi": 462,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 260,
+     "slo": 207,
+     "hi": 260,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 3713,
+     "slo": 805,
+     "hi": 3920,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 468,
+     "slo": 255,
+     "hi": 468,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 267,
+     "slo": 155,
+     "hi": 267,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 0,
+     "slo": 5,
+     "hi": 0,
+     "shi": 0,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-Og",
+  "cat": {
+   "size": 1028,
+   "h": {
+    "Fear:loom": {
+     "lo": 22,
+     "slo": 7,
+     "hi": 159,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 16,
+     "slo": 9,
+     "hi": 41,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 16,
+     "slo": 9,
+     "hi": 36,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 19,
+     "slo": 7,
+     "hi": 19,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 11,
+     "slo": 6,
+     "hi": 11,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 14,
+     "slo": 8,
+     "hi": 14,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 745,
+     "slo": 292,
+     "hi": 846,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 684,
+   "h": {
+    "Bench:base": {
+     "lo": 412,
+     "slo": 55,
+     "hi": 412,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 573,
+     "slo": 207,
+     "hi": 573,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 1374,
+     "slo": 407,
+     "hi": 1386,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 912,
+     "slo": 105,
+     "hi": 912,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 524,
+     "slo": 157,
+     "hi": 773,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 673,
+     "slo": 207,
+     "hi": 721,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 5003,
+     "slo": 805,
+     "hi": 5235,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 1717,
+     "slo": 255,
+     "hi": 1717,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 1062,
+     "slo": 155,
+     "hi": 1062,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 4,
+     "slo": 5,
+     "hi": 4,
+     "shi": 5,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O2 -funroll-loops",
+  "cat": {
+   "size": 1358,
+   "h": {
+    "Fear:loom": {
+     "lo": 7,
+     "slo": 7,
+     "hi": 82,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 11,
+     "slo": 9,
+     "hi": 36,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 12,
+     "slo": 9,
+     "hi": 27,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 16,
+     "slo": 7,
+     "hi": 16,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 11,
+     "slo": 8,
+     "hi": 11,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 412,
+     "slo": 292,
+     "hi": 433,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 1676,
+   "h": {
+    "Bench:base": {
+     "lo": 5,
+     "slo": 55,
+     "hi": 5,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 167,
+     "slo": 207,
+     "hi": 167,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 24,
+     "slo": 407,
+     "hi": 24,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 74,
+     "slo": 105,
+     "hi": 74,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 242,
+     "slo": 157,
+     "hi": 272,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 220,
+     "slo": 207,
+     "hi": 220,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 2037,
+     "slo": 805,
+     "hi": 2125,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 379,
+     "slo": 255,
+     "hi": 379,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 183,
+     "slo": 155,
+     "hi": 183,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 1,
+     "slo": 5,
+     "hi": 1,
+     "shi": 5,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O3 -funroll-all-loops",
+  "cat": {
+   "size": 1116,
+   "h": {
+    "Fear:loom": {
+     "lo": 7,
+     "slo": 7,
+     "hi": 82,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 11,
+     "slo": 9,
+     "hi": 36,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 12,
+     "slo": 9,
+     "hi": 27,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 16,
+     "slo": 7,
+     "hi": 16,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 10,
+     "slo": 8,
+     "hi": 10,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 408,
+     "slo": 292,
+     "hi": 471,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 1540,
+   "h": {
+    "Bench:base": {
+     "lo": 5,
+     "slo": 55,
+     "hi": 5,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 167,
+     "slo": 207,
+     "hi": 167,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 24,
+     "slo": 407,
+     "hi": 24,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 74,
+     "slo": 105,
+     "hi": 74,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 14,
+     "slo": 157,
+     "hi": 22,
+     "shi": 192,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 220,
+     "slo": 207,
+     "hi": 220,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 2085,
+     "slo": 805,
+     "hi": 2179,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 379,
+     "slo": 255,
+     "hi": 379,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 187,
+     "slo": 155,
+     "hi": 187,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 1,
+     "slo": 5,
+     "hi": 1,
+     "shi": 5,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O2 -fno-inline",
+  "cat": {
+   "size": 712,
+   "h": {
+    "Fear:loom": {
+     "lo": 16,
+     "slo": 7,
+     "hi": 135,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 20,
+     "slo": 9,
+     "hi": 46,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 22,
+     "slo": 9,
+     "hi": 42,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 18,
+     "slo": 7,
+     "hi": 18,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 10,
+     "slo": 8,
+     "hi": 10,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 853,
+     "slo": 292,
+     "hi": 881,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 528,
+   "h": {
+    "Bench:base": {
+     "lo": 4,
+     "slo": 55,
+     "hi": 4,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 259,
+     "slo": 207,
+     "hi": 259,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 53,
+     "slo": 407,
+     "hi": 53,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 726,
+     "slo": 105,
+     "hi": 726,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 262,
+     "slo": 207,
+     "hi": 362,
+     "shi": 157,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 522,
+     "slo": 207,
+     "hi": 522,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 5607,
+     "slo": 805,
+     "hi": 5826,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 1268,
+     "slo": 255,
+     "hi": 1268,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 1018,
+     "slo": 155,
+     "hi": 1018,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 0,
+     "slo": 5,
+     "hi": 0,
+     "shi": 0,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O2 -fno-tree-loop-optimize",
+  "cat": {
+   "size": 1000,
+   "h": {
+    "Fear:loom": {
+     "lo": 7,
+     "slo": 7,
+     "hi": 110,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 11,
+     "slo": 9,
+     "hi": 34,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 11,
+     "slo": 9,
+     "hi": 26,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 16,
+     "slo": 7,
+     "hi": 16,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 11,
+     "slo": 8,
+     "hi": 11,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 531,
+     "slo": 292,
+     "hi": 552,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 624,
+   "h": {
+    "Bench:base": {
+     "lo": 157,
+     "slo": 55,
+     "hi": 157,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 361,
+     "slo": 207,
+     "hi": 361,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 230,
+     "slo": 407,
+     "hi": 230,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 309,
+     "slo": 105,
+     "hi": 309,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 263,
+     "slo": 157,
+     "hi": 463,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 362,
+     "slo": 207,
+     "hi": 362,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 3333,
+     "slo": 805,
+     "hi": 3524,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 615,
+     "slo": 255,
+     "hi": 615,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 463,
+     "slo": 155,
+     "hi": 463,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 1,
+     "slo": 5,
+     "hi": 1,
+     "shi": 5,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O2 -fno-tree-vectorize",
+  "cat": {
+   "size": 974,
+   "h": {
+    "Fear:loom": {
+     "lo": 7,
+     "slo": 7,
+     "hi": 110,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 11,
+     "slo": 9,
+     "hi": 34,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 11,
+     "slo": 9,
+     "hi": 26,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 16,
+     "slo": 7,
+     "hi": 16,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 11,
+     "slo": 8,
+     "hi": 11,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 409,
+     "slo": 292,
+     "hi": 431,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 596,
+   "h": {
+    "Bench:base": {
+     "lo": 4,
+     "slo": 55,
+     "hi": 4,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 259,
+     "slo": 207,
+     "hi": 259,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 23,
+     "slo": 407,
+     "hi": 23,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 160,
+     "slo": 105,
+     "hi": 160,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 262,
+     "slo": 157,
+     "hi": 462,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 260,
+     "slo": 207,
+     "hi": 260,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 3332,
+     "slo": 805,
+     "hi": 3523,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 468,
+     "slo": 255,
+     "hi": 468,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 267,
+     "slo": 155,
+     "hi": 267,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 0,
+     "slo": 5,
+     "hi": 0,
+     "shi": 0,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O2 -fno-tree-loop-optimize -fno-tree-ch -fno-unroll-loops -fno-tree-dce -fno-tree-dse",
+  "cat": {
+   "size": 1082,
+   "h": {
+    "Fear:loom": {
+     "lo": 8,
+     "slo": 7,
+     "hi": 116,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 12,
+     "slo": 9,
+     "hi": 37,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 12,
+     "slo": 9,
+     "hi": 29,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 16,
+     "slo": 7,
+     "hi": 16,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 9,
+     "slo": 6,
+     "hi": 9,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 12,
+     "slo": 8,
+     "hi": 12,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 530,
+     "slo": 292,
+     "hi": 551,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 842,
+   "h": {
+    "Bench:base": {
+     "lo": 210,
+     "slo": 55,
+     "hi": 210,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 371,
+     "slo": 207,
+     "hi": 371,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 930,
+     "slo": 407,
+     "hi": 930,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 368,
+     "slo": 105,
+     "hi": 368,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 319,
+     "slo": 157,
+     "hi": 519,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 368,
+     "slo": 207,
+     "hi": 368,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 3483,
+     "slo": 805,
+     "hi": 3678,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 723,
+     "slo": 255,
+     "hi": 723,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 521,
+     "slo": 155,
+     "hi": 521,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 1,
+     "slo": 5,
+     "hi": 1,
+     "shi": 5,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O1 -fno-tree-loop-optimize",
+  "cat": {
+   "size": 1084,
+   "h": {
+    "Fear:loom": {
+     "lo": 6,
+     "slo": 7,
+     "hi": 122,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 12,
+     "slo": 9,
+     "hi": 32,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 12,
+     "slo": 9,
+     "hi": 27,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 15,
+     "slo": 7,
+     "hi": 15,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 10,
+     "slo": 8,
+     "hi": 10,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 536,
+     "slo": 292,
+     "hi": 558,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 742,
+   "h": {
+    "Bench:base": {
+     "lo": 156,
+     "slo": 55,
+     "hi": 156,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 312,
+     "slo": 207,
+     "hi": 312,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 228,
+     "slo": 407,
+     "hi": 228,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 359,
+     "slo": 105,
+     "hi": 359,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 266,
+     "slo": 207,
+     "hi": 316,
+     "shi": 158,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 362,
+     "slo": 207,
+     "hi": 362,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 3968,
+     "slo": 805,
+     "hi": 4192,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 725,
+     "slo": 255,
+     "hi": 725,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 518,
+     "slo": 155,
+     "hi": 518,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 0,
+     "slo": 5,
+     "hi": 0,
+     "shi": 0,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-Os -fno-tree-loop-optimize",
+  "cat": {
+   "size": 724,
+   "h": {
+    "Fear:loom": {
+     "lo": 7,
+     "slo": 7,
+     "hi": 117,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 22,
+     "slo": 9,
+     "hi": 48,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 22,
+     "slo": 9,
+     "hi": 42,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 18,
+     "slo": 7,
+     "hi": 18,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 10,
+     "slo": 8,
+     "hi": 10,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 778,
+     "slo": 292,
+     "hi": 805,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 594,
+   "h": {
+    "Bench:base": {
+     "lo": 156,
+     "slo": 55,
+     "hi": 156,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 360,
+     "slo": 207,
+     "hi": 360,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 236,
+     "slo": 407,
+     "hi": 236,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 308,
+     "slo": 105,
+     "hi": 308,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 212,
+     "slo": 157,
+     "hi": 412,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 362,
+     "slo": 207,
+     "hi": 362,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 3712,
+     "slo": 805,
+     "hi": 3923,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 713,
+     "slo": 255,
+     "hi": 713,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 511,
+     "slo": 155,
+     "hi": 511,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 0,
+     "slo": 5,
+     "hi": 0,
+     "shi": 0,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O3 -fno-tree-loop-im -fno-tree-pre -fpeel-loops",
+  "cat": {
+   "size": 1082,
+   "h": {
+    "Fear:loom": {
+     "lo": 7,
+     "slo": 7,
+     "hi": 82,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 11,
+     "slo": 9,
+     "hi": 34,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 11,
+     "slo": 9,
+     "hi": 26,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 16,
+     "slo": 7,
+     "hi": 16,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 11,
+     "slo": 8,
+     "hi": 11,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 527,
+     "slo": 292,
+     "hi": 587,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 738,
+   "h": {
+    "Bench:base": {
+     "lo": 204,
+     "slo": 55,
+     "hi": 204,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 410,
+     "slo": 207,
+     "hi": 410,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 278,
+     "slo": 407,
+     "hi": 278,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 257,
+     "slo": 105,
+     "hi": 257,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 221,
+     "slo": 157,
+     "hi": 223,
+     "shi": 192,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 411,
+     "slo": 207,
+     "hi": 411,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 2194,
+     "slo": 805,
+     "hi": 2270,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 864,
+     "slo": 255,
+     "hi": 864,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 614,
+     "slo": 155,
+     "hi": 614,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 0,
+     "slo": 5,
+     "hi": 0,
+     "shi": 0,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O1 -fno-tree-loop-optimize -fno-if-conversion -falign-loops=8 -fno-gcse -fno-tree-sink",
+  "cat": {
+   "size": 1086,
+   "h": {
+    "Fear:loom": {
+     "lo": 9,
+     "slo": 7,
+     "hi": 127,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 12,
+     "slo": 9,
+     "hi": 31,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 12,
+     "slo": 9,
+     "hi": 27,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 15,
+     "slo": 7,
+     "hi": 15,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 10,
+     "slo": 8,
+     "hi": 10,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 518,
+     "slo": 292,
+     "hi": 599,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 774,
+   "h": {
+    "Bench:base": {
+     "lo": 158,
+     "slo": 55,
+     "hi": 158,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 313,
+     "slo": 207,
+     "hi": 313,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 916,
+     "slo": 407,
+     "hi": 916,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 360,
+     "slo": 105,
+     "hi": 360,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 266,
+     "slo": 157,
+     "hi": 415,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 447,
+     "slo": 207,
+     "hi": 511,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 3513,
+     "slo": 805,
+     "hi": 3693,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 779,
+     "slo": 255,
+     "hi": 779,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 517,
+     "slo": 155,
+     "hi": 517,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 0,
+     "slo": 5,
+     "hi": 0,
+     "shi": 0,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O2 -funroll-loops -fno-ivopts -falign-loops=8 -fno-gcse -fpeel-loops -fno-tree-vrp",
+  "cat": {
+   "size": 1228,
+   "h": {
+    "Fear:loom": {
+     "lo": 5,
+     "slo": 7,
+     "hi": 80,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 9,
+     "slo": 9,
+     "hi": 34,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 10,
+     "slo": 9,
+     "hi": 25,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 14,
+     "slo": 7,
+     "hi": 14,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 5,
+     "slo": 6,
+     "hi": 5,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 9,
+     "slo": 8,
+     "hi": 9,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 468,
+     "slo": 292,
+     "hi": 491,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 1874,
+   "h": {
+    "Bench:base": {
+     "lo": 3,
+     "slo": 55,
+     "hi": 3,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 170,
+     "slo": 207,
+     "hi": 170,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 22,
+     "slo": 407,
+     "hi": 22,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 223,
+     "slo": 105,
+     "hi": 223,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 252,
+     "slo": 157,
+     "hi": 282,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 220,
+     "slo": 207,
+     "hi": 220,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 2381,
+     "slo": 805,
+     "hi": 2465,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 546,
+     "slo": 255,
+     "hi": 546,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 334,
+     "slo": 155,
+     "hi": 334,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 4294967295,
+     "slo": 0,
+     "hi": 4294967295,
+     "shi": 5,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O1 -fno-tree-loop-optimize -fno-if-conversion -fno-schedule-insns2 -falign-loops=8",
+  "cat": {
+   "size": 1092,
+   "h": {
+    "Fear:loom": {
+     "lo": 6,
+     "slo": 7,
+     "hi": 122,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 12,
+     "slo": 9,
+     "hi": 32,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 12,
+     "slo": 9,
+     "hi": 27,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 15,
+     "slo": 7,
+     "hi": 15,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 10,
+     "slo": 8,
+     "hi": 10,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 539,
+     "slo": 292,
+     "hi": 619,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 772,
+   "h": {
+    "Bench:base": {
+     "lo": 158,
+     "slo": 55,
+     "hi": 158,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 313,
+     "slo": 207,
+     "hi": 313,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 229,
+     "slo": 407,
+     "hi": 229,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 360,
+     "slo": 105,
+     "hi": 360,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 267,
+     "slo": 207,
+     "hi": 317,
+     "shi": 158,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 447,
+     "slo": 207,
+     "hi": 511,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 3647,
+     "slo": 805,
+     "hi": 3843,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 779,
+     "slo": 255,
+     "hi": 779,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 517,
+     "slo": 155,
+     "hi": 517,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 0,
+     "slo": 5,
+     "hi": 0,
+     "shi": 0,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-Os -fno-tree-loop-optimize -fno-tree-ch -fno-ivopts -fno-if-conversion -fno-tree-sink",
+  "cat": {
+   "size": 742,
+   "h": {
+    "Fear:loom": {
+     "lo": 9,
+     "slo": 7,
+     "hi": 135,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 22,
+     "slo": 9,
+     "hi": 48,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 22,
+     "slo": 9,
+     "hi": 42,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 18,
+     "slo": 7,
+     "hi": 18,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 10,
+     "slo": 8,
+     "hi": 10,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 822,
+     "slo": 292,
+     "hi": 866,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 690,
+   "h": {
+    "Bench:base": {
+     "lo": 357,
+     "slo": 55,
+     "hi": 357,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 564,
+     "slo": 207,
+     "hi": 564,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 1667,
+     "slo": 407,
+     "hi": 1667,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 509,
+     "slo": 105,
+     "hi": 509,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 516,
+     "slo": 157,
+     "hi": 566,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 515,
+     "slo": 207,
+     "hi": 515,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 4844,
+     "slo": 805,
+     "hi": 5128,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 865,
+     "slo": 255,
+     "hi": 865,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 663,
+     "slo": 155,
+     "hi": 663,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 0,
+     "slo": 5,
+     "hi": 0,
+     "shi": 0,
+     "bound": 5
+    }
+   }
+  }
+ },
+ {
+  "flags": "-O3 -fno-inline -fno-tree-ch -fpeel-loops -fno-tree-vrp -fno-tree-sink",
+  "cat": {
+   "size": 718,
+   "h": {
+    "Fear:loom": {
+     "lo": 22,
+     "slo": 7,
+     "hi": 115,
+     "shi": 26,
+     "bound": 26
+    },
+    "Motor:escape": {
+     "lo": 20,
+     "slo": 9,
+     "hi": 46,
+     "shi": 18,
+     "bound": 18
+    },
+    "Motor:go": {
+     "lo": 22,
+     "slo": 9,
+     "hi": 42,
+     "shi": 15,
+     "bound": 15
+    },
+    "Motor:look": {
+     "lo": 18,
+     "slo": 7,
+     "hi": 18,
+     "shi": 7,
+     "bound": 7
+    },
+    "Hunger:body": {
+     "lo": 7,
+     "slo": 6,
+     "hi": 7,
+     "shi": 6,
+     "bound": 6
+    },
+    "Hunger:mouse": {
+     "lo": 10,
+     "slo": 8,
+     "hi": 10,
+     "shi": 8,
+     "bound": 19
+    },
+    "Eye:patch": {
+     "lo": 863,
+     "slo": 292,
+     "hi": 891,
+     "shi": 298,
+     "bound": 300
+    }
+   }
+  },
+  "calib": {
+   "size": 566,
+   "h": {
+    "Bench:base": {
+     "lo": 162,
+     "slo": 55,
+     "hi": 162,
+     "shi": 55,
+     "bound": 55
+    },
+    "Bench:arith": {
+     "lo": 259,
+     "slo": 207,
+     "hi": 259,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:index": {
+     "lo": 1537,
+     "slo": 407,
+     "hi": 1537,
+     "shi": 407,
+     "bound": 407
+    },
+    "Bench:store": {
+     "lo": 726,
+     "slo": 105,
+     "hi": 726,
+     "shi": 105,
+     "bound": 105
+    },
+    "Bench:cond": {
+     "lo": 264,
+     "slo": 157,
+     "hi": 314,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:absv": {
+     "lo": 572,
+     "slo": 207,
+     "hi": 572,
+     "shi": 207,
+     "bound": 207
+    },
+    "Bench:spikes": {
+     "lo": 3570,
+     "slo": 805,
+     "hi": 3674,
+     "shi": 805,
+     "bound": 805
+    },
+    "Bench:sends": {
+     "lo": 1413,
+     "slo": 255,
+     "hi": 1413,
+     "shi": 255,
+     "bound": 255
+    },
+    "Bench:acts": {
+     "lo": 1114,
+     "slo": 155,
+     "hi": 1114,
+     "shi": 155,
+     "bound": 155
+    },
+    "Sink:take": {
+     "lo": 0,
+     "slo": 5,
+     "hi": 0,
+     "shi": 0,
+     "bound": 5
+    }
+   }
+  }
+ }
+]

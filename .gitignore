@@ -1,0 +1,15 @@
+build/
+build-*/
+rv*/
+arm/
+*.uf2
+*.bin
+*.elf
+*.o
+cat_test
+__pycache__/
+node_modules/
+sdkconfig
+sdkconfig.old
+managed_components/
+*.ppm

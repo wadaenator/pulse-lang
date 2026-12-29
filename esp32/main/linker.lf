@@ -1,0 +1,11 @@
+# Everything timed runs from IRAM with its constants in DRAM, except the flash test, which stays in flash on purpose.
+[mapping:pulse]
+archive: libmain.a
+entries:
+    s_cat_timing (noflash)
+    s_cat_fast (noflash)
+    s_calib_timing (noflash)
+    s_calib_fast (noflash)
+    s_cat_irq0 (noflash)
+    s_cat_core1 (noflash)
+    dispatch (noflash)

@@ -1,0 +1,50 @@
+{
+ "deadline": {
+  "runs": 200,
+  "dodgedPct": 93.7,
+  "met": 9979,
+  "survivedAll": 198,
+  "medianLifeS": 120,
+  "livesLeft": 5.84,
+  "reactMs": {
+   "p50": 69.7800000000002,
+   "p99": 158.0500000000029,
+   "max": 1228.4400000000023,
+   "n": 9454
+  },
+  "reflexLatePct": 0,
+  "dropped": 0,
+  "chipBusyPct": 75.9,
+  "mice": 1645,
+  "cause": {
+   "snake": 265,
+   "hawk": 173,
+   "pot": 42,
+   "dog": 151
+  }
+ },
+ "arrival": {
+  "runs": 200,
+  "dodgedPct": 71.7,
+  "met": 5653,
+  "survivedAll": 1,
+  "medianLifeS": 75.16,
+  "livesLeft": 0.01,
+  "reactMs": {
+   "p50": 96.83000000000175,
+   "p99": 212.52999999999884,
+   "max": 416.6100000000006,
+   "n": 5367
+  },
+  "reflexLatePct": 31.538,
+  "dropped": 2364074,
+  "chipBusyPct": 74.3,
+  "mice": 957,
+  "cause": {
+   "snake": 783,
+   "hawk": 473,
+   "pot": 438,
+   "dog": 105
+  }
+ }
+}

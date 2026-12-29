@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse survival cat</title>
+<meta name="claude:search" content="A live simulation of a black cat surviving hawks, snakes, dogs and falling pots in a sunset garden. Its brain is a small spiking network written in Pulse, an experimental real-time language inspired by Erlang and Elixir. Viewers switch schedulers, throw threats, slow time down and edit the brain's code in the page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbe0c8,#2a1a2e);--ink:light-dark(#2b1631,#fbe9dc);--soft:light-dark(#6b4a5c,#d3b3bb);--teal:light-dark(#0d5f5b,#7fd0c4);--red:light-dark(#c2321c,#ff8a6b);--panel:light-dark(#fff3e6,#3a2740);--line:light-dark(#e2b897,#5d4260)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Trebuchet MS",sans-serif;line-height:1.08;margin:0}h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(28px,4vw,36px)}h3{font-size:20px}
+p{margin:.5em 0;max-width:66ch}.in{max-width:1180px;margin:auto;padding-inline:16px}
+button,label.seg{font:600 16px/1.2 "Nunito Sans",system-ui,sans-serif;min-height:44px;padding:10px 14px;border-radius:12px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+button:active{transform:translateY(1px)}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:18px 0 12px}#view{display:block;width:100%;height:clamp(320px,52vh,520px);background:#f7a98b}
+.hud{background:#2b1631;color:#fff3e6;padding:10px 0}.hud .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.hud b{display:block;font:700 24px/1.1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums}.hud span{font-size:14px;color:#e9c9c0}
+@media(max-width:480px){.hud .in{grid-template-columns:repeat(2,minmax(0,1fr))}}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:6px;font-weight:700}label.seg{position:relative}label.seg input{position:absolute;opacity:0}label.seg:has(:checked){background:var(--ink);color:var(--bg)}label.seg:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.ctl{display:grid;gap:16px;padding-block:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+#strip{display:block;width:100%;height:150px}
+</style>
+<header class="in"><h1>A cat that lives on its reflexes</h1><p>Its brain is written in Pulse, an experimental real-time language with ideas from Erlang and Elixir. Switch the scheduler and see what waiting costs.</p></header>
+<canvas id="view" role="img" aria-label="Live view of a black cat in a garden, dodging threats"></canvas>
+<div class="hud"><div class="in"><div><b id="lives">9</b><span>lives left</span></div><div><b id="react">–</b><span>warning to reaction</span></div><div><b id="dodged">0 of 0</b><span>threats dodged</span></div><div><b id="energy">100%</b><span>energy, from mice</span></div></div></div>
+<div class="in">
+<div class="ctl">
+<fieldset><legend>Who runs first in the brain?</legend><div class="row"><label class="seg"><input type="radio" name="pol" id="pol-d" value="deadline" checked>Earliest deadline</label><label class="seg"><input type="radio" name="pol" id="pol-a" value="arrival">First to arrive</label></div></fieldset>
+<fieldset><legend>Speed of time</legend><div class="row"><button id="play" type="button">Pause</button><label class="seg"><input type="radio" name="spd" id="s1" value="1" checked>1×</label><label class="seg"><input type="radio" name="spd" id="s2" value=".2">⅕×</label><label class="seg"><input type="radio" name="spd" id="s3" value=".02">1/50×</label></div></fieldset>
+<fieldset><legend>Throw something at the cat</legend><div class="row" id="throw"><button type="button" data-k="hawk">Hawk</button><button type="button" data-k="snake">Snake</button><button type="button" data-k="dog">Dog</button><button type="button" data-k="pot">Flowerpot</button><button type="button" id="again">New garden</button></div></fieldset>
+</div>
+<h3>The last 250 ms inside the brain</h3>
+<p>Each block is one message being handled. Eye scans the scene in slow bursts. Fear and Motor are the reflex path, and red marks a missed deadline.</p>
+<canvas id="strip" role="img" aria-label="Timeline of which brain process is running"></canvas>
+</div>
+<style>
+.res{background:#0d5f5b;color:#fff3e6;margin-top:34px;padding:40px 0}.two{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));margin-top:20px}.big{font:700 clamp(52px,9vw,84px)/1 "Baloo 2",sans-serif}
+.bar{margin:14px 0 0}.bar div{display:flex;justify-content:space-between;gap:12px}.bar i{display:block;height:12px;border-radius:6px;background:#0a4744;margin-top:4px;overflow:hidden}.bar i::before{content:"";display:block;height:100%;width:var(--w);background:#ffb48f}.res small{font-size:14px;color:#d7ebe4}
+</style>
+<section class="res"><div class="in"><h2>Same brain, same gardens, different survival</h2><p>200 random gardens per scheduler, two minutes each. The cat has nine lives.</p><div class="two" id="res"></div>
+<p><small>Reaction time runs from the first clear warning of a threat to the command that moves the cat, so it includes the neurons building up to a spike. The simulated chip is deliberately slow, at 100,000 steps a second, and the slow visual scan was chosen to keep it busy. This compares two scheduling rules. It is not a measurement of Erlang or BEAM.</small></p></div></section>
+<style>
+.code{padding-block:40px}textarea{width:100%;height:420px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);tab-size:2;white-space:pre;overflow:auto;resize:vertical}
+#msg{font-weight:700;color:var(--teal);min-height:1.6em}#msg.bad{color:var(--red)}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{font-size:14px;color:var(--soft)}
+@media(max-width:600px){table{font-size:14px}textarea{font-size:16px}}
+.lim{padding-bottom:50px}li{margin:.4em 0;max-width:66ch}
+</style>
+<section class="code in"><h2>Change the brain</h2><p>Try <code>repeat 200</code> instead of <code>repeat 20</code>, or write a <code>while</code>. The compiler refuses code whose timing it cannot bound.</p>
+<label for="src"><b>Pulse source</b></label><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="row" style="margin-top:10px"><button id="run" type="button">Compile and run</button><button id="test" type="button">Test on 10 gardens</button><button id="reset" type="button">Restore original</button></div>
+<p id="msg" role="status"></p>
+<h3>What the compiler worked out</h3><div class="scroll" style="overflow-x:auto"><table><thead><tr><th>Handler</th><th>Longest run</th><th>With one wait</th><th>Deadline</th></tr></thead><tbody id="tab"></tbody></table></div></section>
+<section class="lim in"><h2>What this does not prove</h2><ul><li>The deadline check covers a handler plus one wait for the longest other handler. It is a necessary check, not a full proof that every deadline holds.</li><li>Timing is counted in program steps on a simulated chip. A real guarantee needs worst-case timing analysis on real hardware.</li><li>Supervisors, a link to BEAM and support for neuromorphic chips are not built yet.</li></ul></section>
+<script src="compiler.js"></script><script src="runtime.js"></script><script src="world.js"></script><script src="brain.js"></script><script src="view.js"></script>
+</body></html>

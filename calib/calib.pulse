@@ -1,0 +1,68 @@
+# Microbenchmarks: each handler repeats one kind of statement 50 times.
+rt_process Bench, mailbox: 4, memory: 1.kb do
+  state arr[50] = 7
+  state g = 0
+  neuron n[4], leak: 236, threshold: 100000, rest: 0.ms
+  on {:base, a}, every: 1.s, deadline: 1.s do
+    repeat 50 as k do
+      skip
+    end
+  end
+  on {:arith, a}, every: 1.s, deadline: 1.s do
+    x = a
+    repeat 50 as k do
+      x = x * 3 + k
+    end
+    g = x
+  end
+  on {:index, a}, every: 1.s, deadline: 1.s do
+    x = 0
+    repeat 50 as k do
+      x = arr[(a + k * 3 + 40) % 50]
+    end
+    g = x
+  end
+  on {:store, a}, every: 1.s, deadline: 1.s do
+    repeat 50 as k do
+      arr[k] = a
+    end
+  end
+  on {:cond, a}, every: 1.s, deadline: 1.s do
+    x = 0
+    repeat 50 as k do
+      if a > k do
+        x = 1
+      end
+    end
+    g = x
+  end
+  on {:absv, a}, every: 1.s, deadline: 1.s do
+    x = a
+    repeat 50 as k do
+      x = abs(x - k)
+    end
+    g = x
+  end
+  on {:spikes, a}, every: 1.s, deadline: 1.s do
+    repeat 50 as k do
+      spike n[k % 4], a do
+        skip
+      end
+    end
+  end
+  on {:sends, a}, every: 1.s, deadline: 1.s do
+    repeat 50 as k do
+      send Sink, {:take, k}
+    end
+  end
+  on {:acts, a}, every: 1.s, deadline: 1.s do
+    repeat 50 as k do
+      act :look, k
+    end
+  end
+end
+rt_process Sink, mailbox: 4, memory: 256.bytes do
+  on {:take, v}, deadline: 1.s do
+    skip
+  end
+end

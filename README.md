@@ -1,0 +1,65 @@
+# Pulse
+
+Pulse is a small real-time language that grew out of Erlang, BEAM and Elixir. Programs are actors
+(`rt_process`) with message handlers that carry deadlines, and spiking neurons as a built-in. The compiler
+refuses any program whose timing it cannot bound: unbounded loops, circular message paths, more than 100%
+load, or a deadline it cannot prove. It emits plain C for microcontrollers. The demo is a survival cat whose
+brain dodges hawks, snakes, dogs and falling flower pots, and hunts mice.
+
+This is a research prototype by Mano Casteleijn, written with Claude. Everything here was measured on real
+boards: a Raspberry Pi Pico 2 W (RP2350, both its RISC-V and its Arm cores), an ESP32 NodeMCU WROOM-32 and
+an ESP32-2432S028 "Cheap Yellow Display".
+
+## Main results
+
+| | |
+| --- | --- |
+| Cat brain, one 1 ms tick | 3.8–4.0 µs on Arm, 4.5–4.8 µs on RISC-V (RP2350, 150 MHz) |
+| Energy per cat per tick | 64 nJ on Arm, 69 nJ on RISC-V, rising in a straight line up to 32 cats |
+| Against MicroPython native code, same Arm core | about 220 times less energy and 180 times less compute time per tick |
+| Worst reflex bound proved by the compiler | 26.5 µs (Arm), 29.8 µs (RISC-V), against a 5 ms deadline |
+| Scheduler dispatch | 733 cycles worst case, independent of how full the queue is |
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `brain.pulse` | The cat's brain in Pulse |
+| `compiler.js` | Parser, checker and C/JavaScript back ends |
+| `targets.js` | Chip profiles: measured cost per step, dispatch and interrupt allowances |
+| `pulse_rt.h`, `pulse_sched.h` | C runtime and the default scheduler (one queue per handler) |
+| `pulse_sched_scan.h` | The original scheduler, which scans every waiting message; kept for comparison |
+| `runtime.js`, `world.js`, `site/` | JavaScript simulator, the garden, and a live page (`python3 -m http.server` in `site/`) |
+| `test/test.js` | Compiler tests: C matches JavaScript, bounds cover every board measurement, unsafe programs are refused |
+| `to_python.js`, `micropython*/` | MicroPython back end and the MicroPython comparison firmwares |
+| `pico/` | Pico 2 W cat and power-test firmware |
+| `board/`, `board2/`, `board3/`, `board4/` | Board suites: handler timing, dual core, flash, interrupts, autotuning, dispatch cost |
+| `scale/` | Scale test: up to 32 independent cats on one core |
+| `tune/` | Worst-case autotuner for GCC flags |
+| `esp32/` | ESP32 timing suite (ESP-IDF) |
+| `esp32_screen/`, `esp32_cat/` | Cheap Yellow Display: screen test, and the cat on screen (garden on core 0, brain on core 1) |
+| `power_kit/` | Analysis scripts for FNIRSI FNB58 meter logs (`analyze_power.py`, `analyze_scale.py`) |
+
+## Run
+
+Node 18 or later and gcc:
+
+    node test/test.js    # all compiler tests
+    node report.js       # time and memory limits per handler
+    node bench.js 200    # compare the two schedulers in simulation
+
+Pico firmware: Pico SDK 2.2 with `PICO_SDK_PATH` set, then CMake in the firmware's folder with
+`-DPICO_PLATFORM=rp2350-riscv` or `rp2350-arm-s`. ESP32 firmware: ESP-IDF 5.4, `idf.py build`.
+MicroPython firmware: build the rp2 port for `RPI_PICO2` with `FROZEN_MANIFEST` pointing at a
+`micropython*/manifest.py`. The emulator scripts use the rp2040js package (with RP2350 support), or the path
+in `RP2350JS`; `tune/tune.py` takes the RISC-V `nm` from `RISCV_NM`.
+
+## Limits
+
+Time bounds rest on measured worst cases per chip (cost per step, dispatch, interrupts), not on a formal
+proof of the hardware. There are no supervisors, no BEAM link and no NIR import yet. The MicroPython RISC-V
+build does not run its test schedule.
+
+## Licence
+
+MIT, see `LICENSE`.

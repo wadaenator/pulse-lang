@@ -1,0 +1,95 @@
+# A cat's survival brain. Eye -> Fear -> Motor is the reflex path.
+
+rt_process Fear, mailbox: 8, memory: 512.bytes do
+  neuron alarm[4], leak: 236, threshold: 1000, rest: 60.ms
+
+  # One reading every 4 ms: where something grows, how fast, how big.
+  # field: 0 left, 1 right, 2 above-left, 3 above-right
+  on {:loom, field, rate, size}, every: 4.ms, deadline: 5.ms do
+    if rate > 60 do
+      spike alarm[field], rate * 2 do
+        send Motor, {:escape, field, size}
+      end
+    end
+  end
+end
+
+rt_process Motor, mailbox: 8, memory: 512.bytes do
+  state busy = 0
+
+  on {:escape, field, size}, deadline: 5.ms do
+    if now >= busy do
+      if field < 2 do
+        if size > 50 do
+          act :climb, 0
+          busy = now + 1300.ms
+        else
+          act :jump, 0
+          busy = now + 600.ms
+        end
+      else
+        act :dash, 5 - field * 2
+        busy = now + 220.ms
+      end
+    end
+  end
+
+  on {:go, dir, close}, deadline: 40.ms do
+    if now >= busy do
+      if close do
+        act :pounce, dir
+        busy = now + 350.ms
+      else
+        act :walk, dir
+      end
+    end
+  end
+
+  on {:look, where}, deadline: 80.ms do
+    act :look, where
+  end
+end
+
+rt_process Hunger, mailbox: 4, memory: 256.bytes do
+  state energy = 100
+
+  on {:body, level}, every: 100.ms, deadline: 50.ms do
+    energy = level
+  end
+
+  on {:mouse, distance}, every: 20.ms, deadline: 30.ms do
+    if energy < 80 do
+      dir = 1
+      if distance < 0 do
+        dir = 0 - 1
+      end
+      send Motor, {:go, dir, abs(distance) < 90}
+    end
+  end
+end
+
+# Slow, unhurried work: scan the scene for something interesting.
+rt_process Eye, mailbox: 50, memory: 3.kb do
+  state scene[50] = 100
+  state best = 0
+  state where = 25
+
+  on {:patch, i, light}, every: 4.ms, burst: 50, deadline: 190.ms do
+    contrast = 0
+    repeat 20 as k do
+      near = scene[(i + k * 3 + 40) % 50]
+      contrast = contrast + abs(light - near) * (20 - k)
+    end
+    scene[i] = light
+    if contrast > best do
+      best = contrast
+      where = i
+    end
+    if i == 49 do
+      send Motor, {:look, where}
+      best = 0
+    end
+  after_deadline
+    skip
+  end
+end
