@@ -1,0 +1,20 @@
+rt_process Button, mailbox: 4, memory: 512.bytes do
+  state st = 0
+  state n = 0
+  on {:button, level}, every: 1.ms, deadline: 2.ms do
+    if level != st do
+      n = n + 1
+      if n >= 20 do
+        st = level
+        n = 0
+        if st == 1 do
+          act :press, 1
+        else
+          act :release, 0
+        end
+      end
+    else
+      n = 0
+    end
+  end
+end

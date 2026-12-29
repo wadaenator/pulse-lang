@@ -1,0 +1,14 @@
+rt_process Heat, mailbox: 2, memory: 512.bytes do
+  state heat = 0
+  on {:temp, tenths}, every: 100.ms, deadline: 50.ms do
+    if heat == 0 and tenths < 195 do
+      heat = 1
+      act :heater, 1
+    else
+      if heat == 1 and tenths > 205 do
+        heat = 0
+        act :heater, 0
+      end
+    end
+  end
+end

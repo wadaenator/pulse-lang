@@ -1,0 +1,23 @@
+rt_process Escape, mailbox: 8, memory: 512.bytes do
+  state run = 0
+  state prevdir = -1
+  state ready = 0
+
+  on {:loom, dir, rate}, every: 4.ms, deadline: 5.ms do
+    if rate > 60 do
+      if dir == prevdir do
+        run = run + 1
+      else
+        run = 1
+      end
+    else
+      run = 0
+    end
+    prevdir = dir
+    if run >= 3 and now >= ready do
+      act :escape, dir
+      ready = now + 300
+      run = 0
+    end
+  end
+end

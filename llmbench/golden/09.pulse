@@ -1,0 +1,21 @@
+rt_process Hunt, mailbox: 4, memory: 512.bytes do
+  state e = 100
+  state busy = 0
+  on {:energy, x}, every: 100.ms, deadline: 50.ms do
+    e = x
+  end
+  on {:mouse, d}, every: 20.ms, deadline: 30.ms do
+    if e < 80 and now >= busy do
+      dir = 1
+      if d < 0 do
+        dir = -1
+      end
+      if abs(d) < 90 do
+        act :pounce, dir
+        busy = now + 350
+      else
+        act :walk, dir
+      end
+    end
+  end
+end

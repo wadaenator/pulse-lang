@@ -1,0 +1,17 @@
+rt_process Thermo, mailbox: 8, memory: 1.kb do
+  state on_ = 0
+
+  on {:temp, tenths}, every: 100.ms, deadline: 50.ms do
+    if on_ == 0 do
+      if tenths < 195 do
+        on_ = 1
+        act :heater, 1
+      end
+    else
+      if tenths > 205 do
+        on_ = 0
+        act :heater, 0
+      end
+    end
+  end
+end

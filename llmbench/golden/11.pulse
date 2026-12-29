@@ -1,0 +1,17 @@
+rt_process Win, mailbox: 4, memory: 512.bytes do
+  state w[32] = 0
+  state n = 0
+  on {:sample, v}, every: 2.ms, deadline: 30.ms do
+    w[n % 32] = v
+    n = n + 1
+    if n % 16 == 0 do
+      m = w[0]
+      repeat 32 as k do
+        if k < n and w[k] > m do
+          m = w[k]
+        end
+      end
+      act :max, m
+    end
+  end
+end

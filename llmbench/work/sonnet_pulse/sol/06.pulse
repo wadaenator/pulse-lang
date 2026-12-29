@@ -1,0 +1,13 @@
+rt_process P, mailbox: 8, memory: 1.kb do
+  state last = 0
+  on {:sensors, l, c, r}, every: 5.ms, deadline: 5.ms do
+    s = (r - l) * 60 / 1000
+    if c > 700 do
+      s = s / 2
+    end
+    if s != last do
+      last = s
+      act :steer, s
+    end
+  end
+end

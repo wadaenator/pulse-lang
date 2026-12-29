@@ -1,0 +1,35 @@
+rt_process Cross, mailbox: 8, memory: 1.kb do
+  state phase = 0
+  state waiting = 0
+  state cnt = 0
+
+  on {:request, k}, every: 1.s, deadline: 50.ms do
+    waiting = 1
+  end
+
+  on {:tick, n}, every: 100.ms, deadline: 50.ms do
+    cnt = cnt + 1
+    if phase == 0 do
+      if waiting == 1 and cnt >= 50 do
+        phase = 1
+        cnt = 0
+        act :light, 1
+      end
+    else
+      if phase == 1 do
+        if cnt >= 20 do
+          phase = 2
+          waiting = 0
+          cnt = 0
+          act :light, 2
+        end
+      else
+        if cnt >= 40 do
+          phase = 0
+          cnt = 0
+          act :light, 0
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,21 @@
+rt_process Watchdog, mailbox: 8, memory: 512.bytes do
+  state last = 0
+  state alarm = 0
+
+  on {:beat, seq}, every: 10.ms, deadline: 10.ms do
+    last = now
+    if alarm == 1 do
+      alarm = 0
+      act :alarm, 0
+    end
+  end
+
+  on {:tick, n}, every: 10.ms, deadline: 10.ms do
+    if alarm == 0 do
+      if now - last >= 50 do
+        alarm = 1
+        act :alarm, 1
+      end
+    end
+  end
+end

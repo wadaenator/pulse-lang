@@ -1,0 +1,12 @@
+{"when":"2026-12-29T15:54:49.394Z","task":"01","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":391,"file":"/home/claude/llmbench/work/opus_c/sol/01.c"}
+{"when":"2026-12-29T15:54:49.519Z","task":"02","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":276,"file":"/home/claude/llmbench/work/opus_c/sol/02.c"}
+{"when":"2026-12-29T15:54:49.654Z","task":"03","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":578,"file":"/home/claude/llmbench/work/opus_c/sol/03.c"}
+{"when":"2026-12-29T15:54:58.828Z","task":"04","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":362,"file":"/home/claude/llmbench/work/opus_c/sol/04.c"}
+{"when":"2026-12-29T15:54:58.963Z","task":"05","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":279,"file":"/home/claude/llmbench/work/opus_c/sol/05.c"}
+{"when":"2026-12-29T15:54:59.130Z","task":"06","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":319,"file":"/home/claude/llmbench/work/opus_c/sol/06.c"}
+{"when":"2026-12-29T15:55:09.638Z","task":"07","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":501,"file":"/home/claude/llmbench/work/opus_c/sol/07.c"}
+{"when":"2026-12-29T15:55:09.797Z","task":"08","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":424,"file":"/home/claude/llmbench/work/opus_c/sol/08.c"}
+{"when":"2026-12-29T15:55:09.954Z","task":"09","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":483,"file":"/home/claude/llmbench/work/opus_c/sol/09.c"}
+{"when":"2026-12-29T15:55:20.927Z","task":"10","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":775,"file":"/home/claude/llmbench/work/opus_c/sol/10.c"}
+{"when":"2026-12-29T15:55:21.140Z","task":"11","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":573,"file":"/home/claude/llmbench/work/opus_c/sol/11.c"}
+{"when":"2026-12-29T15:55:21.525Z","task":"12","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":291,"file":"/home/claude/llmbench/work/opus_c/sol/12.c"}

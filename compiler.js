@@ -5,7 +5,8 @@
   const fail = (t, m) => { throw new PulseError(t.line || t, m); };
   const KEY = new Set('rt_process do end on state neuron if else repeat as send act spike skip after_deadline and or not now abs min max'.split(' '));
   const BANNED = { while: 'has no upper limit on its running time. Use "repeat N as i do"', for: 'is not available. Use "repeat N as i do"', loop: 'has no upper limit on its running time. Use "repeat N as i do"', receive: 'can block forever. Use "on {:message} do"', spawn: 'creates processes at run time. Declare them with "rt_process"', def: 'is not available, because functions could recurse' };
-  const ACTS = ['walk', 'dash', 'jump', 'climb', 'pounce', 'look'];
+  const CAT_ACTS = ['walk', 'dash', 'jump', 'climb', 'pounce', 'look'];
+  let ACTS = CAT_ACTS;   // the actions a program may use; compile(src, { acts: [...] }) sets another list
   const MSG_BYTES = 40;
 
   function lex(src) {
@@ -77,7 +78,7 @@
       switch (t.k) {
         case 'skip': return { t: 'skip', line };
         case 'send': { const to = want('id').v; want(','); return { t: 'send', to, msg: tuple(), line }; }
-        case 'act': { const a = want('atom'); if (!ACTS.includes(a.v)) fail(a, `the cat cannot "${a.v}". It can: ${ACTS.join(', ')}`); want(','); return { t: 'act', id: ACTS.indexOf(a.v), name: a.v, e: expr(), line }; }
+        case 'act': { const a = want('atom'); if (!ACTS.includes(a.v)) fail(a, ACTS === CAT_ACTS ? `the cat cannot "${a.v}". It can: ${ACTS.join(', ')}` : `"${a.v}" is not one of this program's actions: ${ACTS.join(', ')}`); want(','); return { t: 'act', id: ACTS.indexOf(a.v), name: a.v, e: expr(), line }; }
         case 'if': { const c = expr(); want('do'); const a = block('else', 'end'), b = opt('else') ? block('end') : []; want('end'); return { t: 'if', c, a, b, line }; }
         case 'repeat': { const n = next(); if (n.k !== 'num' || n.unit) fail(n, 'repeat needs a fixed number, so its running time is known'); if (n.v > 1000) fail(n, 'repeat is limited to 1000 rounds'); want('as'); const i = want('id').v; want('do'); const b = block('end'); want('end'); return { t: 'repeat', n: n.v, i, b, line }; }
         case 'spike': { const n = want('id').v; let i = { t: 'num', v: 0 }; if (opt('[')) { i = expr(); want(']'); } want(','); const e = expr(); want('do'); const b = block('end'); want('end'); return { t: 'spike', n, i, e, b, line }; }
@@ -127,6 +128,7 @@
   function decay(v, leak, dt) { if (dt > 63) return 0; let p = leak; for (let b = 0; b < 6; b++) { if (dt >> b & 1) v = Math.imul(v, p) >> 8; p = (p * p) >> 8; } return v; }
 
   function compile(src, opt = {}) {
+    ACTS = opt.acts || CAT_ACTS;
     const T = opt.target, procs = parse(src);
     // A target turns steps into real time on a chip, and adds the scheduler's dispatch cost and the longest interrupt.
     const usPerStep = T ? T.cyclesPerStep / T.hz * 1e6 : (opt.usPerStep || 10);
@@ -261,6 +263,6 @@
     c += `\nconst int box_size[N_PROC] = {${box.join(', ')}};\nconst Handler table[N_HANDLER] = {\n${prog.handlers.map(h => `  {h${h.id}, ${h.lateC != null ? `h${h.id}_late` : '0'}, ${h.pid}, ${h.deadline}, ${h.stepsBody}, "${h.proc}:${h.m}"},`).join('\n')}\n};\n`;
     return c;
   }
-  const api = { compile, toC, PulseError, ACTS };
+  const api = { compile, toC, PulseError, ACTS: CAT_ACTS };
   if (typeof module !== 'undefined') module.exports = api; else root.Pulse = api;
 })(this);

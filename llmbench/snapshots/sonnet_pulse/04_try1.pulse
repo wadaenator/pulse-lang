@@ -1,0 +1,17 @@
+rt_process P, mailbox: 8, memory: 1.kb do
+  state last = 0
+  state al = 0
+  on {:beat, seq}, every: 10.ms, deadline: 10.ms do
+    last = now
+    if al == 1 do
+      al = 0
+      act :alarm, 0
+    end
+  end
+  on {:tick, n}, every: 10.ms, deadline: 10.ms do
+    if al == 0 and now - last >= 50 do
+      al = 1
+      act :alarm, 1
+    end
+  end
+end

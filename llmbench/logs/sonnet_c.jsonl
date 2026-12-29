@@ -1,0 +1,12 @@
+{"when":"2026-12-29T15:54:52.224Z","task":"01","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":213,"file":"/home/claude/llmbench/work/sonnet_c/sol/01.c"}
+{"when":"2026-12-29T15:54:52.395Z","task":"02","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":196,"file":"/home/claude/llmbench/work/sonnet_c/sol/02.c"}
+{"when":"2026-12-29T15:54:52.753Z","task":"03","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":363,"file":"/home/claude/llmbench/work/sonnet_c/sol/03.c"}
+{"when":"2026-12-29T15:54:53.074Z","task":"04","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":212,"file":"/home/claude/llmbench/work/sonnet_c/sol/04.c"}
+{"when":"2026-12-29T15:54:53.368Z","task":"05","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":182,"file":"/home/claude/llmbench/work/sonnet_c/sol/05.c"}
+{"when":"2026-12-29T15:54:53.609Z","task":"06","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":195,"file":"/home/claude/llmbench/work/sonnet_c/sol/06.c"}
+{"when":"2026-12-29T15:54:53.837Z","task":"07","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":307,"file":"/home/claude/llmbench/work/sonnet_c/sol/07.c"}
+{"when":"2026-12-29T15:54:54.018Z","task":"08","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":242,"file":"/home/claude/llmbench/work/sonnet_c/sol/08.c"}
+{"when":"2026-12-29T15:54:54.152Z","task":"09","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":259,"file":"/home/claude/llmbench/work/sonnet_c/sol/09.c"}
+{"when":"2026-12-29T15:54:54.319Z","task":"10","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":353,"file":"/home/claude/llmbench/work/sonnet_c/sol/10.c"}
+{"when":"2026-12-29T15:54:54.479Z","task":"11","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":263,"file":"/home/claude/llmbench/work/sonnet_c/sol/11.c"}
+{"when":"2026-12-29T15:54:54.669Z","task":"12","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":194,"file":"/home/claude/llmbench/work/sonnet_c/sol/12.c"}

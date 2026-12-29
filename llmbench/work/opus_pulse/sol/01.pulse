@@ -1,0 +1,21 @@
+rt_process Debounce, mailbox: 8, memory: 1.kb do
+  state st = 0
+  state cnt = 0
+
+  on {:button, level}, every: 1.ms, deadline: 2.ms do
+    if level == st do
+      cnt = 0
+    else
+      cnt = cnt + 1
+      if cnt >= 20 do
+        st = level
+        cnt = 0
+        if st == 1 do
+          act :press, 1
+        else
+          act :release, 0
+        end
+      end
+    end
+  end
+end

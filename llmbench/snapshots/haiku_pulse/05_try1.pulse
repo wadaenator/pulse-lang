@@ -1,0 +1,16 @@
+rt_process BlockAvg, mailbox: 8, memory: 512.bytes do
+  state buf[8] = 0
+  state count = 0
+
+  on {:sample, v}, every: 5.ms, deadline: 20.ms do
+    buf[count % 8] = v
+    count = count + 1
+    if count % 8 == 0 do
+      total = 0
+      repeat 8 as k do
+        total = total + buf[k]
+      end
+      act :avg, total / 8
+    end
+  end
+end

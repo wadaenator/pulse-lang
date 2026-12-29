@@ -1,0 +1,33 @@
+rt_process Light, mailbox: 4, memory: 512.bytes do
+  state ph = 0
+  state n = 0
+  state w = 0
+  on {:request, k}, every: 1.s, deadline: 50.ms do
+    w = 1
+  end
+  on {:tick, t}, every: 100.ms, deadline: 50.ms do
+    n = n + 1
+    if ph == 0 do
+      if w == 1 and n >= 50 do
+        ph = 1
+        n = 0
+        act :light, 1
+      end
+    else
+      if ph == 1 do
+        if n >= 20 do
+          ph = 2
+          n = 0
+          w = 0
+          act :light, 2
+        end
+      else
+        if n >= 40 do
+          ph = 0
+          n = 0
+          act :light, 0
+        end
+      end
+    end
+  end
+end

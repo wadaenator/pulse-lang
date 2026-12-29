@@ -1,0 +1,20 @@
+rt_process P, mailbox: 8, memory: 1.kb do
+  state s = 0
+  state c = 0
+  on {:button, level}, every: 1.ms, deadline: 2.ms do
+    if level != s do
+      c = c + 1
+      if c >= 20 do
+        s = level
+        c = 0
+        if s == 1 do
+          act :press, 1
+        else
+          act :release, 0
+        end
+      end
+    else
+      c = 0
+    end
+  end
+end

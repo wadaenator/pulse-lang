@@ -1,0 +1,20 @@
+rt_process Eye, mailbox: 50, memory: 3.kb do
+  state scene[50] = 100
+  state best = 0
+  state where = 25
+  on {:patch, i, light}, every: 4.ms, burst: 50, deadline: 190.ms do
+    c = 0
+    repeat 20 as k do
+      c = c + abs(light - scene[(i + 3 * k + 40) % 50]) * (20 - k)
+    end
+    scene[i] = light
+    if c > best do
+      best = c
+      where = i
+    end
+    if i == 49 do
+      act :look, where
+      best = 0
+    end
+  end
+end

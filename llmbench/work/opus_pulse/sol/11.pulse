@@ -1,0 +1,19 @@
+rt_process SMax, mailbox: 16, memory: 2.kb do
+  state hist[32] = -20000
+  state cnt = 0
+
+  on {:sample, v}, every: 2.ms, deadline: 30.ms do
+    hist[cnt % 32] = v
+    cnt = cnt + 1
+    if cnt % 16 == 0 do
+      m = -20000
+      repeat 32 as k do
+        m = max(m, hist[k])
+      end
+      act :max, m
+    end
+    if cnt >= 32000 do
+      cnt = cnt - 32000
+    end
+  end
+end

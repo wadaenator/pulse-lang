@@ -1,0 +1,17 @@
+rt_process Thermostat, mailbox: 8, memory: 512.bytes do
+  state heater = 0
+
+  on {:temp, t}, every: 100.ms, deadline: 50.ms do
+    if heater == 0 do
+      if t < 195 do
+        heater = 1
+        act :heater, 1
+      end
+    else
+      if t > 205 do
+        heater = 0
+        act :heater, 0
+      end
+    end
+  end
+end

@@ -1,0 +1,12 @@
+rt_process Trig, mailbox: 4, memory: 512.bytes do
+  state y = 0
+  state hold = 0
+  on {:raw, v}, every: 1.ms, deadline: 3.ms do
+    p = y
+    y = y + (v - y) / 4
+    if p < 500 and y >= 500 and now >= hold do
+      act :trigger, y
+      hold = now + 100
+    end
+  end
+end

@@ -1,0 +1,24 @@
+rt_process P, mailbox: 8, memory: 1.kb do
+  state h[32] = 0
+  state pos = 0
+  state n = 0
+  state since = 0
+  on {:sample, v}, every: 2.ms, deadline: 30.ms do
+    h[pos] = v
+    pos = (pos + 1) % 32
+    if n < 32 do
+      n = n + 1
+    end
+    since = since + 1
+    if since == 16 do
+      since = 0
+      m = v
+      repeat 32 as k do
+        if k < n do
+          m = max(m, h[k])
+        end
+      end
+      act :max, m
+    end
+  end
+end

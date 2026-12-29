@@ -1,0 +1,12 @@
+{"when":"2026-12-29T15:54:43.209Z","task":"01","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":492,"file":"/home/claude/llmbench/work/haiku_c/sol/01.c"}
+{"when":"2026-12-29T15:54:47.502Z","task":"02","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":334,"file":"/home/claude/llmbench/work/haiku_c/sol/02.c"}
+{"when":"2026-12-29T15:54:50.190Z","task":"03","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":621,"file":"/home/claude/llmbench/work/haiku_c/sol/03.c"}
+{"when":"2026-12-29T15:54:52.812Z","task":"04","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":434,"file":"/home/claude/llmbench/work/haiku_c/sol/04.c"}
+{"when":"2026-12-29T15:54:55.621Z","task":"05","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":351,"file":"/home/claude/llmbench/work/haiku_c/sol/05.c"}
+{"when":"2026-12-29T15:54:58.434Z","task":"06","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":384,"file":"/home/claude/llmbench/work/haiku_c/sol/06.c"}
+{"when":"2026-12-29T15:55:02.521Z","task":"07","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":723,"file":"/home/claude/llmbench/work/haiku_c/sol/07.c"}
+{"when":"2026-12-29T15:55:05.934Z","task":"08","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":579,"file":"/home/claude/llmbench/work/haiku_c/sol/08.c"}
+{"when":"2026-12-29T15:55:08.815Z","task":"09","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":543,"file":"/home/claude/llmbench/work/haiku_c/sol/09.c"}
+{"when":"2026-12-29T15:55:12.916Z","task":"10","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":1059,"file":"/home/claude/llmbench/work/haiku_c/sol/10.c"}
+{"when":"2026-12-29T15:55:16.476Z","task":"11","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":674,"file":"/home/claude/llmbench/work/haiku_c/sol/11.c"}
+{"when":"2026-12-29T15:55:19.210Z","task":"12","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":358,"file":"/home/claude/llmbench/work/haiku_c/sol/12.c"}

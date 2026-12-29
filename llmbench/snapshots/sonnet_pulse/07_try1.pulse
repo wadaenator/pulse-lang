@@ -1,0 +1,33 @@
+rt_process P, mailbox: 8, memory: 1.kb do
+  state phase = 0
+  state wait = 0
+  state count = 0
+  on {:request, k}, every: 1.s, deadline: 50.ms do
+    wait = 1
+  end
+  on {:tick, n}, every: 100.ms, deadline: 50.ms do
+    count = count + 1
+    if phase == 0 do
+      if wait == 1 and count >= 50 do
+        phase = 1
+        count = 0
+        act :light, 1
+      end
+    else
+      if phase == 1 do
+        if count >= 20 do
+          phase = 2
+          wait = 0
+          count = 0
+          act :light, 2
+        end
+      else
+        if count >= 40 do
+          phase = 0
+          count = 0
+          act :light, 0
+        end
+      end
+    end
+  end
+end

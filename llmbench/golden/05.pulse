@@ -1,0 +1,13 @@
+rt_process Avg, mailbox: 4, memory: 512.bytes do
+  state s = 0
+  state n = 0
+  on {:sample, v}, every: 5.ms, deadline: 20.ms do
+    s = s + v
+    n = n + 1
+    if n == 8 do
+      act :avg, s / 8
+      s = 0
+      n = 0
+    end
+  end
+end

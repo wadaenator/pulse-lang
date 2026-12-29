@@ -1,0 +1,19 @@
+rt_process Pid, mailbox: 8, memory: 512.bytes do
+  state target = 0
+  state sum = 0
+  state prev = 0
+
+  on {:target, v}, every: 200.ms, deadline: 5.ms do
+    target = v
+  end
+
+  on {:pos, p}, every: 10.ms, deadline: 5.ms do
+    e = target - p
+    sum = min(max(sum + e, -8000), 8000)
+    d = e - prev
+    prev = e
+    u = 3 * e + sum / 8 + 2 * d
+    u = min(max(u, -1000), 1000)
+    act :motor, u
+  end
+end

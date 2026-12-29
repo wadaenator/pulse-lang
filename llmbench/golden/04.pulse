@@ -1,0 +1,17 @@
+rt_process Dog, mailbox: 4, memory: 512.bytes do
+  state last = 0
+  state heat = 0
+  on {:beat, seq}, every: 10.ms, deadline: 10.ms do
+    last = now
+    if heat == 1 do
+      heat = 0
+      act :alarm, 0
+    end
+  end
+  on {:tick, n}, every: 10.ms, deadline: 10.ms do
+    if heat == 0 and now - last >= 50 do
+      heat = 1
+      act :alarm, 1
+    end
+  end
+end

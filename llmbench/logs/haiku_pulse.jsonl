@@ -1,0 +1,12 @@
+{"when":"2026-12-29T15:55:11.918Z","task":"01","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":383,"file":"/home/claude/llmbench/work/haiku_pulse/sol/01.pulse"}
+{"when":"2026-12-29T15:55:16.169Z","task":"02","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":320,"file":"/home/claude/llmbench/work/haiku_pulse/sol/02.pulse"}
+{"when":"2026-12-29T15:55:16.223Z","task":"03","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":407,"file":"/home/claude/llmbench/work/haiku_pulse/sol/03.pulse"}
+{"when":"2026-12-29T15:55:16.273Z","task":"04","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":397,"file":"/home/claude/llmbench/work/haiku_pulse/sol/04.pulse"}
+{"when":"2026-12-29T15:55:21.291Z","task":"05","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":337,"file":"/home/claude/llmbench/work/haiku_pulse/sol/05.pulse"}
+{"when":"2026-12-29T15:55:21.359Z","task":"06","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":298,"file":"/home/claude/llmbench/work/haiku_pulse/sol/06.pulse"}
+{"when":"2026-12-29T15:55:21.406Z","task":"07","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":685,"file":"/home/claude/llmbench/work/haiku_pulse/sol/07.pulse"}
+{"when":"2026-12-29T15:55:25.865Z","task":"08","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":434,"file":"/home/claude/llmbench/work/haiku_pulse/sol/08.pulse"}
+{"when":"2026-12-29T15:55:25.919Z","task":"09","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":448,"file":"/home/claude/llmbench/work/haiku_pulse/sol/09.pulse"}
+{"when":"2026-12-29T15:55:25.990Z","task":"10","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":471,"file":"/home/claude/llmbench/work/haiku_pulse/sol/10.pulse"}
+{"when":"2026-12-29T15:55:30.035Z","task":"11","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":343,"file":"/home/claude/llmbench/work/haiku_pulse/sol/11.pulse"}
+{"when":"2026-12-29T15:55:30.102Z","task":"12","lang":"pulse","attempt":1,"pass":true,"kind":"ok","msg":"","bytes":290,"file":"/home/claude/llmbench/work/haiku_pulse/sol/12.pulse"}

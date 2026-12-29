@@ -1,0 +1,22 @@
+rt_process Esc, mailbox: 4, memory: 512.bytes do
+  state run = 0
+  state pd = -1
+  state ready = 0
+  on {:loom, dir, rate}, every: 4.ms, deadline: 5.ms do
+    if rate > 60 and dir == pd do
+      run = run + 1
+    else
+      if rate > 60 do
+        run = 1
+      else
+        run = 0
+      end
+    end
+    pd = dir
+    if run >= 3 and now >= ready do
+      act :escape, dir
+      ready = now + 300
+      run = 0
+    end
+  end
+end

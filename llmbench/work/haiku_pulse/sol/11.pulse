@@ -1,0 +1,18 @@
+rt_process SlidingMax, mailbox: 8, memory: 1.kb do
+  state buf[32] = 0
+  state n = 0
+
+  on {:sample, v}, every: 2.ms, deadline: 30.ms do
+    buf[n % 32] = v
+    n = n + 1
+    if n % 16 == 0 do
+      m = -1000000
+      repeat 32 as k do
+        if k < n do
+          m = max(m, buf[k])
+        end
+      end
+      act :max, m
+    end
+  end
+end
