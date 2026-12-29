@@ -1,0 +1,19 @@
+=== LLM BENCH ROUND 3 (two cores, Arm, 150 MHz, C and Pulse): 16 programs, printout 1 ===
+lang model task acts/wanted values worst_us_by_action mean_us_by_action late_by_action
+R pulse reference D1 558/558 OK 8 524 5.7 523.1 0 0
+R c reference D1 558/558 OK 2 308 1.0 302.3 0 0
+R pulse reference D2 1520/1520 OK 23 22.0 0
+R c reference D2 1520/1520 OK 13 13.0 0
+R c haiku D1 558/558 OK 2 295 1.0 294.1 0 0
+R c haiku D2 1520/1520 OK 13 13.0 0
+R pulse haiku D1 558/558 OK 13 611 5.9 609.1 0 0
+R pulse haiku D2 1520/1520 OK 43 42.2 0
+R c opus D1 558/558 OK 2 277 1.0 271.9 0 0
+R c opus D2 1520/1520 OK 13 13.0 0
+R pulse opus D1 558/558 OK 13 455 5.8 453.9 0 0
+R pulse opus D2 1520/1520 OK 28 27.0 0
+R c sonnet D1 558/558 OK 2 277 1.0 271.9 0 0
+R c sonnet D2 1520/1520 OK 13 13.0 0
+R pulse sonnet D1 558/558 OK 13 400 5.8 398.3 0 0
+R pulse sonnet D2 1520/1520 OK 29 27.3 0
+=== end ===

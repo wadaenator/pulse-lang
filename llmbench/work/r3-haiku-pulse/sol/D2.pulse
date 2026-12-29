@@ -1,0 +1,26 @@
+# D2: sample intake on core 0, filter on core 1, results returned in order
+
+rt_process Intake, mailbox: 16, memory: 1.kb do
+  on {:sample, v}, every: 100.us, burst: 8, deadline: 5.ms do
+    send Filter, {:work, v}
+  end
+
+  on {:res, f}, deadline: 5.ms do
+    act :out, f
+  end
+end
+
+rt_process Filter, core: 1, mailbox: 16, memory: 1.kb do
+  state acc = 0
+
+  on {:work, v}, deadline: 5.ms do
+    acc = 0
+    repeat 10 as h do
+      repeat 10 as i do
+        j = h * 10 + i
+        acc = acc + ((v + j * j) % 101) * (j % 5 + 1)
+      end
+    end
+    send Intake, {:res, acc}
+  end
+end

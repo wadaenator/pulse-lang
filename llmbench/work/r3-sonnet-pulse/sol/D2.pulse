@@ -1,0 +1,15 @@
+rt_process Front, mailbox: 16, memory: 1.kb do
+  on {:sample, v}, every: 2.ms, burst: 8, deadline: 1.ms do
+    send Filter, {:job, v}
+  end
+end
+
+rt_process Filter, core: 1, mailbox: 32, memory: 2.kb do
+  on {:job, x}, every: 2.ms, burst: 8, deadline: 18.ms do
+    s = 0
+    repeat 100 as j do
+      s = s + ((x + j * j) % 101) * (j % 5 + 1)
+    end
+    act :out, s
+  end
+end

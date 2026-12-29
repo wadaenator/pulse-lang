@@ -1,0 +1,11 @@
+=== LLM BENCH ROUND 3 (two cores, MicroPython Arm, 150 MHz): 8 programs, printout 2 ===
+lang model task acts/wanted values worst_us_by_action mean_us_by_action late_by_action handle_worst
+R python reference D1 558/558 OK 197 14265 80.3 14204.2 4 0 handle_worst_us=1294
+R python reference D2 1520/1520 OK 7996 3449.7 0 handle_worst_us=120
+R python haiku D1 558/558 OK 208 16846 82.8 16626.9 4 0 handle_worst_us=1240
+R python haiku D2 1520/1520 OK 9123 3993.9 0 handle_worst_us=124
+R python opus D1 558/558 OK 208 16950 81.2 16112.5 4 0 handle_worst_us=1427
+R python opus D2 1520/1520 OK 9044 3896.2 0 handle_worst_us=125
+R python sonnet D1 558/558 OK 204 16900 80.6 16089.3 4 0 handle_worst_us=1423
+R python sonnet D2 1520/1520 OK 9200 3984.9 0 handle_worst_us=121
+=== end ===

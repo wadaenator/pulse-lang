@@ -1,0 +1,30 @@
+# D1: touch reflex on core 0, block checksum on core 1
+
+rt_process Reflex, mailbox: 8, memory: 512.bytes do
+  on {:touch, x}, every: 2.ms, deadline: 100.us do
+    act :ack, x
+  end
+
+  on {:block, base}, every: 100.ms, deadline: 40.ms do
+    send Worker, {:job, base}
+  end
+
+  on {:done, s}, deadline: 40.ms do
+    act :sum, s
+  end
+end
+
+rt_process Worker, core: 1, mailbox: 4, memory: 512.bytes do
+  state acc = 0
+
+  on {:job, base}, every: 100.ms, deadline: 40.ms do
+    acc = 0
+    repeat 2 as h do
+      repeat 1000 as j do
+        k = h * 1000 + j
+        acc = acc + ((base + k * k) % 1009) * (k % 7 + 1)
+      end
+    end
+    send Reflex, {:done, acc}
+  end
+end

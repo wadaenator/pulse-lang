@@ -1,0 +1,23 @@
+rt_process Front, mailbox: 8, memory: 512.bytes do
+  on {:touch, x}, every: 2.ms, deadline: 100.us do
+    act :ack, x
+  end
+
+  on {:block, base}, every: 100.ms, deadline: 100.ms do
+    send Worker, {:job, base}
+  end
+end
+
+rt_process Worker, core: 1, mailbox: 4, memory: 512.bytes do
+  on {:job, base}, deadline: 90.ms do
+    s = 0
+    repeat 1000 as k do
+      s = s + ((base + k * k) % 1009) * (k % 7 + 1)
+    end
+    repeat 1000 as j do
+      k = j + 1000
+      s = s + ((base + k * k) % 1009) * (k % 7 + 1)
+    end
+    act :sum, s
+  end
+end

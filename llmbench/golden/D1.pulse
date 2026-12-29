@@ -1,0 +1,19 @@
+# Touches on core 0, checksums on core 1.
+rt_process Reflex, mailbox: 4, memory: 1.kb do
+  on {:touch, x}, every: 2.ms, deadline: 100.us do
+    act :ack, x
+  end
+end
+
+rt_process Worker, core: 1, mailbox: 2, memory: 1.kb do
+  on {:block, base}, every: 100.ms, deadline: 100.ms do
+    s = 0
+    repeat 2 as h do
+      repeat 1000 as j do
+        k = h * 1000 + j
+        s = s + ((base + k * k) % 1009) * (k % 7 + 1)
+      end
+    end
+    act :sum, s
+  end
+end

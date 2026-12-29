@@ -1,0 +1,2 @@
+{"when":"2026-12-29T17:34:00.393Z","task":"D1","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","notes":["Arm and RISC-V cores: no slow library calls found."],"bytes":469,"file":"/home/claude/llmbench/work/r3-sonnet-c/sol/D1.c"}
+{"when":"2026-12-29T17:34:05.203Z","task":"D2","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","notes":["Arm and RISC-V cores: no slow library calls found."],"bytes":411,"file":"/home/claude/llmbench/work/r3-sonnet-c/sol/D2.c"}
