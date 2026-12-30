@@ -1,0 +1,33 @@
+# core 0 keeps a consistent copy of both totals; core 1 computes G
+rt_process Front, mailbox: 8, memory: 512.bytes do
+  on {:sample, v}, every: 500.us, deadline: 100.us do
+    send Worker, {:job, v}
+  end
+end
+
+rt_process Keeper, mailbox: 8, memory: 512.bytes do
+  state kn = 0
+  state kt = 0
+  on {:totals, n, t}, deadline: 100.us do
+    kn = n
+    kt = t
+  end
+  on {:query}, every: 3.ms, deadline: 100.us do
+    act :n, kn
+    act :total, kt
+  end
+end
+
+rt_process Worker, mailbox: 8, memory: 512.bytes, core: 1 do
+  state count = 0
+  state total = 0
+  on {:job, v}, deadline: 1.ms do
+    s = v
+    repeat 1000 as j do
+      s = (s * 33 + s / 32 + j) % 1048573
+    end
+    count = count + 1
+    total = total + s % 1000
+    send Keeper, {:totals, count, total}
+  end
+end

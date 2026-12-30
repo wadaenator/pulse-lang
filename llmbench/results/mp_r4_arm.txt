@@ -1,0 +1,50 @@
+=== LLM BENCH ROUND 4 (two cores, MicroPython Arm, 150 MHz): 48 runs, printout 22 ===
+R python reference E1 run1 OK 80/80 worst_us=12175 mean_us=11912 late=0 handle_worst_us=12202
+R python reference E1 run2 OK 80/80 worst_us=12419 mean_us=11918 late=0 handle_worst_us=12466
+R python reference E1 run3 OK 80/80 worst_us=12088 mean_us=11911 late=0 handle_worst_us=12122
+R python reference E2 run1 FAIL 1188/1188 torn=0 stale=0 worst_answer_us=167 late=594 badpairs=0 handle_worst_us=188
+R python reference E2 run2 FAIL 1188/1188 torn=0 stale=0 worst_answer_us=243 late=594 badpairs=0 handle_worst_us=264
+R python reference E2 run3 FAIL 1188/1188 torn=0 stale=0 worst_answer_us=280 late=594 badpairs=0 handle_worst_us=303
+R python reference E3 run1 OK 3840/3840 worst_us=4576 mean_us=2177 late=0 handle_worst_us=99
+R python reference E3 run2 OK 3840/3840 worst_us=4745 mean_us=2179 late=0 handle_worst_us=123
+R python reference E3 run3 OK 3840/3840 worst_us=4587 mean_us=2180 late=0 handle_worst_us=133
+R python reference E4 run1 FAIL 1268/16371 ontime_per_step=400,850,18,0,0,0 late_outs=8503 wrong=0 worst_ack_us=2032971 late_acks=363 handle_worst_us=14972
+R python reference E4 run2 FAIL 1256/16371 ontime_per_step=400,838,18,0,0,0 late_outs=8517 wrong=0 worst_ack_us=2033130 late_acks=362 handle_worst_us=15583
+R python reference E4 run3 FAIL 1264/16371 ontime_per_step=400,843,21,0,0,0 late_outs=8499 wrong=0 worst_ack_us=2029140 late_acks=361 handle_worst_us=15655
+R python haiku E1 run1 OK 80/80 worst_us=12263 mean_us=11976 late=0 handle_worst_us=12290
+R python haiku E1 run2 OK 80/80 worst_us=12231 mean_us=11975 late=0 handle_worst_us=12270
+R python haiku E1 run3 OK 80/80 worst_us=12188 mean_us=11981 late=0 handle_worst_us=12223
+R python haiku E2 run1 FAIL 1188/1188 torn=0 stale=0 worst_answer_us=212 late=594 badpairs=0 handle_worst_us=232
+R python haiku E2 run2 FAIL 1188/1188 torn=0 stale=0 worst_answer_us=251 late=594 badpairs=0 handle_worst_us=270
+R python haiku E2 run3 FAIL 1188/1188 torn=0 stale=0 worst_answer_us=172 late=594 badpairs=0 handle_worst_us=200
+R python haiku E3 run1 OK 3840/3840 worst_us=4245 mean_us=2102 late=0 handle_worst_us=100
+R python haiku E3 run2 OK 3840/3840 worst_us=4498 mean_us=2101 late=0 handle_worst_us=209
+R python haiku E3 run3 OK 3840/3840 worst_us=4070 mean_us=2099 late=0 handle_worst_us=87
+R python haiku E4 run1 FAIL 1813/16371 ontime_per_step=395,1112,306,0,0,0 late_outs=8731 wrong=0 worst_ack_us=1941975 late_acks=359 handle_worst_us=15032
+R python haiku E4 run2 FAIL 1841/16371 ontime_per_step=395,1110,336,0,0,0 late_outs=8700 wrong=0 worst_ack_us=1942504 late_acks=360 handle_worst_us=15435
+R python haiku E4 run3 FAIL 1840/16371 ontime_per_step=394,1111,335,0,0,0 late_outs=8703 wrong=0 worst_ack_us=1956061 late_acks=359 handle_worst_us=15452
+R python opus E1 run1 OK 80/80 worst_us=11183 mean_us=10718 late=0 handle_worst_us=11116
+R python opus E1 run2 OK 80/80 worst_us=11195 mean_us=10728 late=0 handle_worst_us=11104
+R python opus E1 run3 OK 80/80 worst_us=11152 mean_us=10729 late=0 handle_worst_us=11094
+R python opus E2 run1 FAIL 1188/1188 torn=0 stale=2 worst_answer_us=8661 late=594 badpairs=0 handle_worst_us=178
+R python opus E2 run2 FAIL 1188/1188 torn=0 stale=2 worst_answer_us=7860 late=594 badpairs=0 handle_worst_us=266
+R python opus E2 run3 FAIL 1188/1188 torn=0 stale=2 worst_answer_us=7077 late=594 badpairs=0 handle_worst_us=184
+R python opus E3 run1 OK 3840/3840 worst_us=4956 mean_us=2178 late=0 handle_worst_us=62
+R python opus E3 run2 OK 3840/3840 worst_us=4659 mean_us=2181 late=0 handle_worst_us=88
+R python opus E3 run3 OK 3840/3840 worst_us=4455 mean_us=2180 late=0 handle_worst_us=88
+R python opus E4 run1 FAIL 1328/16371 ontime_per_step=400,889,39,0,0,0 late_outs=8260 wrong=0 worst_ack_us=2115405 late_acks=361 handle_worst_us=15366
+R python opus E4 run2 FAIL 1317/16371 ontime_per_step=400,878,39,0,0,0 late_outs=8271 wrong=0 worst_ack_us=2102854 late_acks=359 handle_worst_us=15677
+R python opus E4 run3 FAIL 1321/16371 ontime_per_step=400,882,39,0,0,0 late_outs=8261 wrong=0 worst_ack_us=2103000 late_acks=361 handle_worst_us=15715
+R python sonnet E1 run1 OK 80/80 worst_us=11048 mean_us=10948 late=0 handle_worst_us=11098
+R python sonnet E1 run2 OK 80/80 worst_us=11139 mean_us=10953 late=0 handle_worst_us=11170
+R python sonnet E1 run3 OK 80/80 worst_us=11248 mean_us=10953 late=0 handle_worst_us=11294
+R python sonnet E3 run1 OK 3840/3840 worst_us=4490 mean_us=2088 late=0 handle_worst_us=49
+R python sonnet E3 run2 OK 3840/3840 worst_us=4004 mean_us=2084 late=0 handle_worst_us=67
+R python sonnet E3 run3 OK 3840/3840 worst_us=4018 mean_us=2084 late=0 handle_worst_us=57
+R python sonnet E4 run1 FAIL 2072/16371 ontime_per_step=400,1127,545,0,0,0 late_outs=3 wrong=0 worst_ack_us=1427479 late_acks=353 handle_worst_us=15602
+R python sonnet E4 run2 FAIL 2068/16371 ontime_per_step=400,1128,540,0,0,0 late_outs=3 wrong=0 worst_ack_us=1428457 late_acks=353 handle_worst_us=15612
+R python sonnet E4 run3 FAIL 2069/16371 ontime_per_step=400,1127,542,0,0,0 late_outs=3 wrong=0 worst_ack_us=1426445 late_acks=355 handle_worst_us=15717
+R python sonnet E2 run1 FAIL 1188/1188 torn=0 stale=0 worst_answer_us=357 late=594 badpairs=0 handle_worst_us=285
+R python sonnet E2 run2 FAIL 1188/1188 torn=0 stale=0 worst_answer_us=315 late=594 badpairs=0 handle_worst_us=346
+R python sonnet E2 run3 FAIL 1188/1188 torn=0 stale=0 worst_answer_us=342 late=594 badpairs=0 handle_worst_us=370
+=== end ===

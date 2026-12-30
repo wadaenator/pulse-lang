@@ -1,0 +1,27 @@
+# E4: overload. Core 0 answers touches (short handlers only) and forwards each
+# sample to a worker on core 1. The worker's mailbox is small: when full it drops
+# the oldest waiting sample, so the worker always takes the newest ones. A sample
+# whose G would finish after its 20 ms deadline is skipped via after_deadline.
+rt_process Front, mailbox: 8, memory: 512.bytes do
+  # Touches have priority: one short act, nothing heavy on core 0.
+  on {:touch, x}, every: 4.ms, deadline: 100.us do
+    act :ack, x
+  end
+
+  # Forward only; the built-for rate is 4000 samples per second.
+  on {:sample, id, v}, every: 250.us, deadline: 1.ms do
+    send Worker, {:item, id, v}
+  end
+end
+
+rt_process Worker, mailbox: 32, memory: 2.kb, core: 1 do
+  on {:item, id, v}, deadline: 20.ms do
+    s = v
+    repeat 1000 as j do
+      s = (s * 33 + s / 32 + j) % 1048573
+    end
+    act :out, (s % 1000) * 4096 + (id % 4096)
+  after_deadline
+    skip
+  end
+end

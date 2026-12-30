@@ -5,9 +5,10 @@ const fs = require('fs'), path = require('path'), os = require('os'), { execFile
 const { ALL: T, trace, expected } = require('./tasks');
 const PULSE = require('path').join(__dirname, '..', '..'), MAX = 5;
 const [id, lang, file] = process.argv.slice(2);
-const task = T.find(t => t.id === id || t.name === id);
+const task0 = T.find(t => t.id === id || t.name === id);
+const task = task0 && task0.forLang ? task0.forLang(lang) : task0; // round 4 sizes the work per language
 const say = s => process.stdout.write(s + '\n');
-if (!task || !['pulse', 'c', 'python'].includes(lang) || !file) { say('usage: node run.js <task 01-12 or R1-R5> <pulse|c|python> <file>'); process.exit(2); }
+if (!task || !['pulse', 'c', 'python'].includes(lang) || !file) { say('usage: node run.js <task 01-12, R1-R5, D1-D2 or E1-E4> <pulse|c|python> <file>'); process.exit(2); }
 const who = process.env.BENCH_AGENT || path.basename(process.cwd());
 const logf = path.join(__dirname, '..', 'logs', who + '.jsonl');
 const prior = fs.existsSync(logf) ? fs.readFileSync(logf, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse).filter(r => r.task === task.id && r.lang === lang) : [];
@@ -20,6 +21,7 @@ let got = [], kind = 'ok', msg = '', notes = [];
 const SLACK = task.mc && lang !== 'pulse' ? 20 : 0; // two-core C and Python run in real time on the computer: times are checked only roughly
 
 function check() {
+  if (task.verify) return task.verify(got, ev, SLACK);
   if (task.check === 'props') return task.props(ev, got);
   if (task.check === 'perAction') {
     for (const a of task.acts) {
@@ -45,9 +47,9 @@ function check() {
   }
   return '';
 }
-function mcHeader(task) {
+function mcHeader(task, r4) {
   const hdr = task.msgs.map((m, i) => `#define MSG_${m.name.toUpperCase()} ${i}`).concat(task.acts.map((a, i) => `#define ACT_${a.toUpperCase()} ${i}`)).join('\n');
-  return `#include <stdint.h>\n${hdr}\n/* written by you */\nvoid handle(int msg, const int32_t *a, int32_t now); /* core 0, once per message, in arrival order; now in ms */\nvoid core1_main(void); /* core 1, started once before the first message; must never return */\n/* provided */\nvoid act(int action, int32_t value); /* from either core */\nvoid bench_send(uint32_t v); /* put v in the other core's inbox (16 words); waits while it is full */\nint bench_recv(uint32_t *v); /* take the oldest word from this core's inbox: returns 1, or 0 if it is empty */\nvoid bench_lock(void); void bench_unlock(void); /* one lock shared by both cores */\nuint32_t bench_time_us(void); /* microseconds since the start */\n`;
+  return `#include <stdint.h>\n${hdr}\n/* written by you */\nvoid handle(int msg, const int32_t *a, int32_t now); /* core 0, once per message, in arrival order; now in ms */\nvoid core1_main(void); /* core 1, started once before the first message; must never return */\n/* provided */\nvoid act(int action, int32_t value); /* from either core */\n${r4 ? '' : 'void bench_send(uint32_t v); /* put v in the other core\'s inbox (16 words); waits while it is full */\nint bench_recv(uint32_t *v); /* take the oldest word from this core\'s inbox: returns 1, or 0 if it is empty */\n'}void bench_lock(void); void bench_unlock(void); /* one lock shared by both cores */\nuint32_t bench_time_us(void); /* microseconds since the start */\n`;
 }
 const MC_DRIVER = `#define _GNU_SOURCE
 #include <stdio.h>
@@ -65,8 +67,10 @@ static __thread int me;
 uint32_t bench_time_us(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint32_t)((t.tv_sec - t0.tv_sec) * 1000000LL + (t.tv_nsec - t0.tv_nsec) / 1000); }
 void act(int a, int32_t v) { pthread_mutex_lock(&rec); if (n_act < 200000) { LOG[n_act].t = bench_time_us(); LOG[n_act].a = a; LOG[n_act].v = v; n_act++; } pthread_mutex_unlock(&rec); }
 void bench_lock(void) { pthread_mutex_lock(&big); } void bench_unlock(void) { pthread_mutex_unlock(&big); }
+#ifndef R4
 void bench_send(uint32_t v) { int o = 1 - me; for (;;) { pthread_mutex_lock(&box); if ((in_w[o] + 1) % 16 != in_r[o]) { inbox[o][in_w[o]] = v; in_w[o] = (in_w[o] + 1) % 16; pthread_mutex_unlock(&box); return; } pthread_mutex_unlock(&box); sched_yield(); } }
 int bench_recv(uint32_t *v) { int r = 0; pthread_mutex_lock(&box); if (in_r[me] != in_w[me]) { *v = inbox[me][in_r[me]]; in_r[me] = (in_r[me] + 1) % 16; r = 1; } pthread_mutex_unlock(&box); if (!r) sched_yield(); return r; }
+#endif
 static void *c1(void *x) { (void)x; me = 1; core1_main(); fprintf(stderr, "core1_main returned, but it must run forever\\n"); fflush(stderr); _exit(3); }
 int main(void) {
   clock_gettime(CLOCK_MONOTONIC, &t0); me = 0; pthread_t th; pthread_create(&th, 0, c1, 0);
@@ -103,6 +107,7 @@ def recv():
     return None
 lock = _thread.allocate_lock()
 ns = {'act': act, 'send': send, 'recv': recv, 'lock': lock, 'time_us': time_us}
+if /*R4*/: del ns['send'], ns['recv']
 exec(compile(open(sys.argv[1]).read(), 'solution.py', 'exec'), ns)
 if 'core1' not in ns or 'handle' not in ns: print(json.dumps([[], {}, 'the program must define both handle(msg, a, now) and core1()'])); sys.exit(0)
 def run1():
@@ -172,11 +177,11 @@ try {
   } else {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-'));
     if (lang === 'c' && task.mc) {
-      fs.writeFileSync(dir + '/bench.h', mcHeader(task));
+      fs.writeFileSync(dir + '/bench.h', mcHeader(task, task.r4));
       const rows = ev.map(([t, m, a]) => `{${Math.round(t * 1000)},${task.msgs.findIndex(x => x.name === m)},{${a.concat([0, 0, 0]).slice(0, 3).join(',')}}}`).join(',\n');
       fs.writeFileSync(dir + '/driver.c', MC_DRIVER.replace('/*EV*/', rows).replace('/*NWANT*/', String(want.length)).replace('/*END*/', String(Math.round((ev[ev.length - 1][0] + Math.max(...task.msgs.map(m => m.response)) + 200) * 1000))));
       fs.copyFileSync(file, dir + '/solution.c');
-      try { execFileSync('gcc', ['-std=c11', '-O1', '-g', '-Wall', '-fsanitize=thread', '-I', dir, '-o', dir + '/t', dir + '/solution.c', dir + '/driver.c', '-lpthread'], { stdio: 'pipe' }); }
+      try { execFileSync('gcc', ['-std=c11', '-O1', '-g', '-Wall', '-fsanitize=thread', ...(task.r4 ? ['-DR4', '-Werror=implicit-function-declaration'] : []), '-I', dir, '-o', dir + '/t', dir + '/solution.c', dir + '/driver.c', '-lpthread'], { stdio: 'pipe' }); }
       catch (e) { kind = 'compile'; throw new Error(String(e.stderr).split('\n').filter(l => /error/.test(l)).slice(0, 6).join('\n') || 'compile failed'); }
       let out; try { out = execFileSync(dir + '/t', { timeout: 30000, stdio: 'pipe', maxBuffer: 64e6, env: { ...process.env, TSAN_OPTIONS: 'halt_on_error=1 exitcode=66 report_signal_unsafe=0' } }).toString(); }
       catch (e) { const err = String(e.stderr || ''); if (/ThreadSanitizer/.test(err)) { kind = 'race'; throw new Error('data race: both cores use the same memory without synchronisation.\n' + err.split('\n').filter(l => /WARNING|#0 |Previous|Location is|  (Write|Read) of/.test(l)).slice(0, 8).map(l => l.replace(/\/tmp\/bench-\w+\//g, '')).join('\n')); }
@@ -199,7 +204,7 @@ try {
       if (/^\s*(import|from)\s/m.test(src)) { kind = 'interface'; throw new Error('imports are not allowed; use built-ins only'); }
       if (task.mc) {
         fs.writeFileSync(dir + '/ev.json', JSON.stringify(ev));
-        fs.writeFileSync(dir + '/driver.py', MC_PY.replace('/*ACTS*/', JSON.stringify(task.acts)).replace('/*NWANT*/', String(want.length)).replace('/*END*/', String((ev[ev.length - 1][0] + Math.max(...task.msgs.map(m => m.response)) + 200) / 1000)));
+        fs.writeFileSync(dir + '/driver.py', MC_PY.replace('/*R4*/', task.r4 ? 'True' : 'False').replace('/*ACTS*/', JSON.stringify(task.acts)).replace('/*NWANT*/', String(want.length)).replace('/*END*/', String((ev[ev.length - 1][0] + Math.max(...task.msgs.map(m => m.response)) + 200) / 1000)));
         let out; try { out = execFileSync('python3', ['-I', dir + '/driver.py', path.resolve(file), dir + '/ev.json'], { timeout: 60000, stdio: 'pipe', maxBuffer: 64e6 }).toString(); }
         catch (e) { kind = 'runtime'; throw new Error(e.signal === 'SIGTERM' ? 'timed out after 60 s' : String(e.stderr).trim().split('\n').slice(-3).join('\n')); }
         const [o, worst, err] = JSON.parse(out); if (err) { kind = 'runtime'; throw new Error(err); } got = o;
@@ -215,12 +220,12 @@ try {
       }
     }
   }
-  msg = check(); if (msg) kind = 'wrong';
+  msg = check() || ""; if (msg) kind = "wrong";
 } catch (e) { msg = (e && e.message) || String(e); if (kind === 'ok') kind = 'runtime'; }
 const pass = kind === 'ok';
 fs.appendFileSync(logf, JSON.stringify({ when: new Date().toISOString(), task: task.id, lang, attempt, pass, kind, msg: msg.slice(0, 400), notes, bytes: Buffer.byteLength(src), file: path.resolve(file) }) + '\n');
 fs.mkdirSync(path.join(__dirname, '..', 'snapshots', who), { recursive: true });
 fs.writeFileSync(path.join(__dirname, '..', 'snapshots', who, `${task.id}_try${attempt}${path.extname(file)}`), src);
-say(pass ? `PASS: task ${task.id} (${task.name}), attempt ${attempt} of ${MAX}. ${want.length} actions matched.` : `FAIL (${kind}): task ${task.id}, attempt ${attempt} of ${MAX}; ${MAX - attempt} left.\n${msg}`);
+say(pass ? `PASS: task ${task.id} (${task.name}), attempt ${attempt} of ${MAX}. ${task.verify ? (task.lastReport || 'All rules met.') : want.length + ' actions matched.'}` : `FAIL (${kind}): task ${task.id}, attempt ${attempt} of ${MAX}; ${MAX - attempt} left.\n${msg}`);
 if (notes.length) say('Timing on the chip (the test above checks behaviour only):\n' + notes.map(n => '- ' + n).join('\n'));
 process.exit(pass ? 0 : 1);

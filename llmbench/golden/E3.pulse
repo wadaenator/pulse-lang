@@ -1,0 +1,9 @@
+rt_process Filter, core: 1, mailbox: 40, memory: 2.kb do
+  on {:sample, v}, every: 625.us, burst: 32, deadline: 15.ms do
+    x = v
+    repeat 400 as j do
+      x = (x * 33 + x / 32 + j) % 1048573
+    end
+    act :out, x % 100000
+  end
+end

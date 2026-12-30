@@ -110,5 +110,5 @@ On each reading v: previous = y; y = y + (v - y) / 4, truncated toward zero. If 
 
 function trace(task) { return task.trace(rng(task.seed != null ? task.seed : parseInt(task.id) * 7919 + 1)); }
 function expected(task) { const out = []; task.ref(trace(task), (t, a, v) => out.push([t, a, v])); return out; }
-const ALL = T.concat(require('./tasks2').T2, require('./tasks3').T3);
+const ALL = T.concat(require('./tasks2').T2, require('./tasks3').T3, require('./tasks4').T4);
 module.exports = { T, ALL, trace, expected, tdiv };

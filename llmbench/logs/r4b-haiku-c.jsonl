@@ -1,0 +1,4 @@
+{"when":"2026-12-30T13:33:14.748Z","task":"E1","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","notes":["Arm and RISC-V cores: no slow library calls found."],"bytes":1507,"file":"/home/claude/llmbench/work/r4b-haiku-c/sol/E1.c"}
+{"when":"2026-12-30T13:33:25.330Z","task":"E2","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","notes":["Arm and RISC-V cores: no slow library calls found."],"bytes":2138,"file":"/home/claude/llmbench/work/r4b-haiku-c/sol/E2.c"}
+{"when":"2026-12-30T13:33:33.613Z","task":"E3","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","notes":["Arm and RISC-V cores: no slow library calls found."],"bytes":1229,"file":"/home/claude/llmbench/work/r4b-haiku-c/sol/E3.c"}
+{"when":"2026-12-30T13:33:44.480Z","task":"E4","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","notes":["Arm and RISC-V cores: no slow library calls found."],"bytes":1901,"file":"/home/claude/llmbench/work/r4b-haiku-c/sol/E4.c"}

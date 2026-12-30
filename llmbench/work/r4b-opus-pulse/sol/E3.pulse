@@ -1,0 +1,15 @@
+rt_process Front, mailbox: 40, memory: 2.kb do
+  on {:sample, v}, every: 625.us, burst: 32, deadline: 15.ms do
+    send Calc, {:calc, v}
+  end
+end
+
+rt_process Calc, core: 1, mailbox: 48, memory: 2.kb do
+  on {:calc, v}, deadline: 15.ms do
+    s = v
+    repeat 400 as j do
+      s = (s * 33 + s / 32 + j) % 1048573
+    end
+    act :out, s % 100000
+  end
+end

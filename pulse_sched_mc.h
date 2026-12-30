@@ -74,6 +74,10 @@ static void advance_core(int me, int64_t T) {
     }
     if (!C->n_q) { if (C->clk < T) C->clk = T; return; }
     if (C->clk >= T) return;
+    /* Running for real, T is the time now. A core that has fallen behind (more work than its declared rates allow)
+       starts the next job now, not at its lagging clock: otherwise messages it creates get early due times,
+       and earliest-deadline-first would put them ahead of fresh outside messages such as a touch. */
+    C->clk = T;
     PULSE_BEGIN();
     int b = -1; for (int k = 0; k < N_HANDLER; k++) if (C->head[k] >= 0 && (b < 0 || earlier(C, C->head[k], C->head[b]))) b = k;
     int i = pop(C, b); Msg m = C->pool[i]; release(C, i); const Handler *H = &table[m.h]; count[H->pid]--; C->n_q--;

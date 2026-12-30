@@ -1,0 +1,58 @@
+rt_process Split, mailbox: 2, memory: 256.bytes do
+  on {:block, base}, every: 25.ms, deadline: 1.ms do
+    send Low, {:w0, base}
+    send High, {:w1, base}
+  end
+end
+
+rt_process Low, mailbox: 2, memory: 256.bytes, core: 0 do
+  on {:w0, base}, deadline: 22.ms do
+    acc = 0
+    repeat 30 as a do
+      repeat 1000 as b do
+        v = base + 0 + a * 1000 + b
+        x = (v * 33 + v / 32 + 7) % 1048573
+        y = (x * 33 + x / 32 + 7) % 1048573
+        acc = acc + y % 1009
+      end
+    end
+    send Join, {:half0, acc}
+  end
+end
+
+rt_process High, mailbox: 2, memory: 256.bytes, core: 1 do
+  on {:w1, base}, deadline: 22.ms do
+    acc = 0
+    repeat 30 as a do
+      repeat 1000 as b do
+        v = base + 30000 + a * 1000 + b
+        x = (v * 33 + v / 32 + 7) % 1048573
+        y = (x * 33 + x / 32 + 7) % 1048573
+        acc = acc + y % 1009
+      end
+    end
+    send Join, {:half1, acc}
+  end
+end
+
+rt_process Join, mailbox: 4, memory: 512.bytes do
+  state a = 0
+  state b = 0
+  state got = 0
+  on {:half0, s}, deadline: 20.ms do
+    a = s
+    got = got + 1
+    if got == 2 do
+      act :sum, s + b
+      got = 0
+    end
+  end
+  on {:half1, s}, deadline: 20.ms do
+    b = s
+    got = got + 1
+    if got == 2 do
+      act :sum, a + s
+      got = 0
+    end
+  end
+end

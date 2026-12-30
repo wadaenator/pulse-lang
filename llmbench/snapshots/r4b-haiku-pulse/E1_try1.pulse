@@ -1,0 +1,61 @@
+# E1: block sum split over two cores.
+# Front (core 0) computes its half of each block; Back (core 1) computes the other half.
+rt_process Front, mailbox: 8, memory: 512.bytes do
+  state mine = 0
+  state theirs = 0
+  state have_mine = 0
+  state have_theirs = 0
+
+  # Tiny handler: hand the two halves to their owners.
+  on {:block, base}, every: 25.ms, deadline: 25.ms do
+    send Back, {:work, base}
+    send Front, {:mine, base}
+  end
+
+  # First half (k = 0 .. 29999) on core 0.
+  on {:mine, base}, deadline: 25.ms do
+    s = 0
+    repeat 150 as i do
+      repeat 200 as k do
+        a = base + i * 200 + k
+        b = (a * 33 + a / 32 + 7) % 1048573
+        c = (b * 33 + b / 32 + 7) % 1048573
+        s = s + (c % 1009)
+      end
+    end
+    mine = s
+    have_mine = 1
+    if have_theirs == 1 do
+      act :sum, mine + theirs
+      have_mine = 0
+      have_theirs = 0
+    end
+  end
+
+  # Second half arrives from core 1.
+  on {:part, v}, deadline: 25.ms do
+    theirs = v
+    have_theirs = 1
+    if have_mine == 1 do
+      act :sum, mine + theirs
+      have_mine = 0
+      have_theirs = 0
+    end
+  end
+end
+
+# Second half (k = 30000 .. 59999) on core 1.
+rt_process Back, mailbox: 8, memory: 512.bytes, core: 1 do
+  on {:work, base}, deadline: 25.ms do
+    s = 0
+    repeat 150 as i do
+      repeat 200 as k do
+        a = base + 30000 + i * 200 + k
+        b = (a * 33 + a / 32 + 7) % 1048573
+        c = (b * 33 + b / 32 + 7) % 1048573
+        s = s + (c % 1009)
+      end
+    end
+    send Front, {:part, s}
+  end
+end

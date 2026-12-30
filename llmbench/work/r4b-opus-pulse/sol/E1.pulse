@@ -1,0 +1,53 @@
+rt_process Main, mailbox: 4, memory: 256.bytes do
+  state seq = 0
+  on {:block, base}, every: 25.ms, deadline: 25.ms do
+    seq = seq + 1
+    send W0, {:half0, base, seq}
+    send W1, {:half1, base + 30000, seq}
+  end
+end
+
+rt_process W0, mailbox: 4, memory: 256.bytes do
+  on {:half0, start, sq}, deadline: 25.ms do
+    acc = 0
+    repeat 30 as i do
+      repeat 1000 as j do
+        s = start + i * 1000 + j
+        t = (s * 33 + s / 32 + 7) % 1048573
+        u = (t * 33 + t / 32 + 7) % 1048573
+        acc = acc + u % 1009
+      end
+    end
+    send Comb, {:part, sq, acc}
+  end
+end
+
+rt_process W1, core: 1, mailbox: 4, memory: 256.bytes do
+  on {:half1, start, sq}, deadline: 25.ms do
+    acc = 0
+    repeat 30 as i do
+      repeat 1000 as j do
+        s = start + i * 1000 + j
+        t = (s * 33 + s / 32 + 7) % 1048573
+        u = (t * 33 + t / 32 + 7) % 1048573
+        acc = acc + u % 1009
+      end
+    end
+    send Comb, {:part, sq, acc}
+  end
+end
+
+rt_process Comb, mailbox: 8, memory: 512.bytes do
+  state tot[8] = 0
+  state cnt[8] = 0
+  on {:part, sq, v}, deadline: 25.ms do
+    slot = sq % 8
+    tot[slot] = tot[slot] + v
+    cnt[slot] = cnt[slot] + 1
+    if cnt[slot] == 2 do
+      act :sum, tot[slot]
+      tot[slot] = 0
+      cnt[slot] = 0
+    end
+  end
+end

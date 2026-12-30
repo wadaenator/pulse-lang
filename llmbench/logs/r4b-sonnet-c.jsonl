@@ -1,0 +1,4 @@
+{"when":"2026-12-30T13:32:20.605Z","task":"E1","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","notes":["Arm and RISC-V cores: no slow library calls found."],"bytes":1187,"file":"/home/claude/llmbench/work/r4b-sonnet-c/sol/E1.c"}
+{"when":"2026-12-30T13:32:31.146Z","task":"E2","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","notes":["Arm and RISC-V cores: no slow library calls found."],"bytes":1239,"file":"/home/claude/llmbench/work/r4b-sonnet-c/sol/E2.c"}
+{"when":"2026-12-30T13:32:38.709Z","task":"E3","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","notes":["Arm and RISC-V cores: no slow library calls found."],"bytes":883,"file":"/home/claude/llmbench/work/r4b-sonnet-c/sol/E3.c"}
+{"when":"2026-12-30T13:33:01.140Z","task":"E4","lang":"c","attempt":1,"pass":true,"kind":"ok","msg":"","notes":["Arm and RISC-V cores: no slow library calls found."],"bytes":2381,"file":"/home/claude/llmbench/work/r4b-sonnet-c/sol/E4.c"}

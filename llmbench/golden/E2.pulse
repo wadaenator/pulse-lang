@@ -1,0 +1,31 @@
+# Core 1 owns the totals; core 0 keeps a copy that core 1 refreshes after every sample, so queries never wait.
+rt_process Front, mailbox: 8, memory: 1.kb do
+  state n = 0
+  state total = 0
+  on {:sample, v}, every: 500.us, deadline: 1.ms do
+    send Counter, {:add, v}
+  end
+  on {:totals, a, b}, deadline: 1.ms do
+    n = a
+    total = b
+  end
+  on {:query}, every: 3.ms, deadline: 100.us do
+    act :n, n
+    act :total, total
+  end
+end
+
+rt_process Counter, core: 1, mailbox: 8, memory: 1.kb do
+  state n = 0
+  state total = 0
+  on {:add, v}, deadline: 1.ms do
+    x = v
+    repeat 1000 as j do
+      x = (x * 33 + x / 32 + j) % 1048573
+    end
+    g = x % 1000
+    n = n + 1
+    total = total + g
+    send Front, {:totals, n, total}
+  end
+end

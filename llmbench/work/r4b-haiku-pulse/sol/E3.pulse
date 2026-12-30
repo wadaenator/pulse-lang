@@ -1,0 +1,18 @@
+# E3: core 0 forwards each sample to a worker on core 1, which filters it
+# and emits the result. The worker's mailbox is the queue between the cores:
+# deep enough for a whole burst of 32, so nothing is dropped and order is kept.
+rt_process Front, mailbox: 32, memory: 2.kb do
+  on {:sample, v}, every: 600.us, burst: 32, deadline: 15.ms do
+    send Filter, {:item, v}
+  end
+end
+
+rt_process Filter, mailbox: 40, memory: 2.kb, core: 1 do
+  on {:item, v}, deadline: 15.ms do
+    s = v
+    repeat 400 as j do
+      s = (s * 33 + s / 32 + j) % 1048573
+    end
+    act :out, s % 100000
+  end
+end

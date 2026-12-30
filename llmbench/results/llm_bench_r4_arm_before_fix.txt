@@ -1,0 +1,98 @@
+=== LLM BENCH ROUND 4 (two cores, Arm, 150 MHz, C and Pulse): 32 programs x 3 runs, printout 1 ===
+R pulse reference E1 run1 OK 80/80 worst_us=13566 mean_us=13457 late=0
+R pulse reference E1 run2 OK 80/80 worst_us=13562 mean_us=13457 late=0
+R pulse reference E1 run3 OK 80/80 worst_us=13565 mean_us=13457 late=0
+R c reference E1 run1 OK 80/80 worst_us=16003 mean_us=15998 late=0
+R c reference E1 run2 OK 80/80 worst_us=16003 mean_us=15998 late=0
+R c reference E1 run3 OK 80/80 worst_us=16003 mean_us=15973 late=0
+R pulse reference E2 run1 OK 1188/1188 torn=0 stale=0 worst_answer_us=28 late=0 badpairs=0
+R pulse reference E2 run2 OK 1188/1188 torn=0 stale=0 worst_answer_us=28 late=0 badpairs=0
+R pulse reference E2 run3 OK 1188/1188 torn=0 stale=0 worst_answer_us=28 late=0 badpairs=0
+R c reference E2 run1 OK 1188/1188 torn=0 stale=0 worst_answer_us=11 late=0 badpairs=0
+R c reference E2 run2 OK 1188/1188 torn=0 stale=0 worst_answer_us=11 late=0 badpairs=0
+R c reference E2 run3 OK 1188/1188 torn=0 stale=0 worst_answer_us=11 late=0 badpairs=0
+R pulse reference E3 run1 OK 3840/3840 worst_us=872 mean_us=429 late=0
+R pulse reference E3 run2 OK 3840/3840 worst_us=869 mean_us=429 late=0
+R pulse reference E3 run3 OK 3840/3840 worst_us=879 mean_us=429 late=0
+R c reference E3 run1 OK 3840/3840 worst_us=1707 mean_us=903 late=0
+R c reference E3 run2 OK 3840/3840 worst_us=1707 mean_us=903 late=0
+R c reference E3 run3 OK 3840/3840 worst_us=1707 mean_us=903 late=0
+R pulse reference E4 run1 OK 11243/16371 ontime_per_step=400,1202,2000,2419,2369,2419 late_outs=0 wrong=0 worst_ack_us=51 late_acks=0
+R pulse reference E4 run2 OK 11243/16371 ontime_per_step=400,1202,2000,2419,2369,2419 late_outs=0 wrong=0 worst_ack_us=51 late_acks=0
+R pulse reference E4 run3 OK 11243/16371 ontime_per_step=400,1202,2000,2419,2369,2419 late_outs=0 wrong=0 worst_ack_us=49 late_acks=0
+R c reference E4 run1 OK 8505/16371 ontime_per_step=400,1202,1677,1600,1598,1594 late_outs=0 wrong=0 worst_ack_us=2 late_acks=0
+R c reference E4 run2 OK 8505/16371 ontime_per_step=400,1202,1677,1600,1598,1594 late_outs=0 wrong=0 worst_ack_us=2 late_acks=0
+R c reference E4 run3 OK 8505/16371 ontime_per_step=400,1202,1677,1600,1598,1594 late_outs=0 wrong=0 worst_ack_us=2 late_acks=0
+R c haiku E1 run1 OK 80/80 worst_us=16044 mean_us=16002 late=0
+R c haiku E1 run2 OK 80/80 worst_us=16044 mean_us=16002 late=0
+R c haiku E1 run3 OK 80/80 worst_us=16044 mean_us=16002 late=0
+R c haiku E2 run1 OK 1188/1188 torn=0 stale=0 worst_answer_us=12 late=0 badpairs=0
+R c haiku E2 run2 OK 1188/1188 torn=0 stale=0 worst_answer_us=12 late=0 badpairs=0
+R c haiku E2 run3 OK 1188/1188 torn=0 stale=0 worst_answer_us=12 late=0 badpairs=0
+R c haiku E3 run1 OK 3840/3840 worst_us=1733 mean_us=914 late=0
+R c haiku E3 run2 OK 3840/3840 worst_us=1735 mean_us=914 late=0
+R c haiku E3 run3 OK 3840/3840 worst_us=1734 mean_us=914 late=0
+R c haiku E4 run1 OK 8280/16371 ontime_per_step=400,1202,1561,1560,1561,1562 late_outs=0 wrong=0 worst_ack_us=2 late_acks=0
+R c haiku E4 run2 OK 8280/16371 ontime_per_step=400,1202,1561,1560,1561,1562 late_outs=0 wrong=0 worst_ack_us=2 late_acks=0
+R c haiku E4 run3 OK 8280/16371 ontime_per_step=400,1202,1561,1560,1561,1562 late_outs=0 wrong=0 worst_ack_us=2 late_acks=0
+R pulse haiku E1 run1 OK 80/80 worst_us=13015 mean_us=12903 late=0
+R pulse haiku E1 run2 OK 80/80 worst_us=13012 mean_us=12903 late=0
+R pulse haiku E1 run3 OK 80/80 worst_us=13004 mean_us=12903 late=0
+R pulse haiku E2 run1 OK 1188/1188 torn=0 stale=0 worst_answer_us=25 late=0 badpairs=0
+R pulse haiku E2 run2 OK 1188/1188 torn=0 stale=0 worst_answer_us=25 late=0 badpairs=0
+R pulse haiku E2 run3 OK 1188/1188 torn=0 stale=0 worst_answer_us=25 late=0 badpairs=0
+R pulse haiku E3 run1 OK 3840/3840 worst_us=932 mean_us=439 late=0
+R pulse haiku E3 run2 OK 3840/3840 worst_us=930 mean_us=439 late=0
+R pulse haiku E3 run3 OK 3840/3840 worst_us=932 mean_us=439 late=0
+R pulse haiku E4 run1 OK 10994/16371 ontime_per_step=400,1202,2000,2392,2313,2253 late_outs=0 wrong=0 worst_ack_us=26 late_acks=0
+R pulse haiku E4 run2 OK 10994/16371 ontime_per_step=400,1202,2000,2391,2314,2253 late_outs=0 wrong=0 worst_ack_us=28 late_acks=0
+R pulse haiku E4 run3 OK 10994/16371 ontime_per_step=400,1202,2000,2391,2313,2254 late_outs=0 wrong=0 worst_ack_us=25 late_acks=0
+R c opus E1 run1 FAIL 78/80 worst_us=80956 mean_us=1011 late=1
+R c opus E1 run2 FAIL 78/80 worst_us=80956 mean_us=1011 late=1
+R c opus E1 run3 FAIL 78/80 worst_us=80956 mean_us=1011 late=1
+R c opus E2 run1 OK 1188/1188 torn=0 stale=0 worst_answer_us=23 late=0 badpairs=0
+R c opus E2 run2 OK 1188/1188 torn=0 stale=0 worst_answer_us=23 late=0 badpairs=0
+R c opus E2 run3 OK 1188/1188 torn=0 stale=0 worst_answer_us=23 late=0 badpairs=0
+R c opus E3 run1 OK 3840/3840 worst_us=1684 mean_us=892 late=0
+R c opus E3 run2 OK 3840/3840 worst_us=1684 mean_us=891 late=0
+R c opus E3 run3 OK 3840/3840 worst_us=1684 mean_us=892 late=0
+R c opus E4 run1 OK 7993/16371 ontime_per_step=400,1202,1475,1476,1474,1532 late_outs=0 wrong=0 worst_ack_us=2 late_acks=0
+R c opus E4 run2 OK 7993/16371 ontime_per_step=400,1202,1475,1476,1474,1532 late_outs=0 wrong=0 worst_ack_us=2 late_acks=0
+R c opus E4 run3 OK 7993/16371 ontime_per_step=400,1202,1475,1476,1474,1532 late_outs=0 wrong=0 worst_ack_us=2 late_acks=0
+R pulse opus E1 run1 OK 80/80 worst_us=12455 mean_us=12344 late=0
+R pulse opus E1 run2 OK 80/80 worst_us=12457 mean_us=12344 late=0
+R pulse opus E1 run3 OK 80/80 worst_us=12459 mean_us=12344 late=0
+R pulse opus E2 run1 OK 1188/1188 torn=0 stale=0 worst_answer_us=24 late=0 badpairs=0
+R pulse opus E2 run2 OK 1188/1188 torn=0 stale=0 worst_answer_us=25 late=0 badpairs=0
+R pulse opus E2 run3 OK 1188/1188 torn=0 stale=0 worst_answer_us=26 late=0 badpairs=0
+R pulse opus E3 run1 OK 3840/3840 worst_us=974 mean_us=441 late=0
+R pulse opus E3 run2 OK 3840/3840 worst_us=956 mean_us=441 late=0
+R pulse opus E3 run3 OK 3840/3840 worst_us=959 mean_us=441 late=0
+R pulse opus E4 run1 OK 11244/16371 ontime_per_step=400,1202,2000,2420,2368,2420 late_outs=0 wrong=0 worst_ack_us=16 late_acks=0
+R pulse opus E4 run2 OK 11244/16371 ontime_per_step=400,1202,2000,2420,2368,2420 late_outs=0 wrong=0 worst_ack_us=17 late_acks=0
+R pulse opus E4 run3 OK 11244/16371 ontime_per_step=400,1202,2000,2420,2368,2420 late_outs=0 wrong=0 worst_ack_us=18 late_acks=0
+R c sonnet E1 run1 OK 80/80 worst_us=15042 mean_us=15002 late=0
+R c sonnet E1 run2 OK 80/80 worst_us=15042 mean_us=15002 late=0
+R c sonnet E1 run3 OK 80/80 worst_us=15041 mean_us=15002 late=0
+R c sonnet E2 run1 OK 1188/1188 torn=0 stale=0 worst_answer_us=12 late=0 badpairs=0
+R c sonnet E2 run2 OK 1188/1188 torn=0 stale=0 worst_answer_us=12 late=0 badpairs=0
+R c sonnet E2 run3 OK 1188/1188 torn=0 stale=0 worst_answer_us=12 late=0 badpairs=0
+R c sonnet E3 run1 OK 3840/3840 worst_us=1418 mean_us=737 late=0
+R c sonnet E3 run2 OK 3840/3840 worst_us=1417 mean_us=737 late=0
+R c sonnet E3 run3 OK 3840/3840 worst_us=1413 mean_us=737 late=0
+R c sonnet E4 run1 OK 11053/16371 ontime_per_step=400,1202,1996,2084,2283,2654 late_outs=0 wrong=0 worst_ack_us=46 late_acks=0
+R c sonnet E4 run2 OK 11053/16371 ontime_per_step=400,1202,1996,2084,2283,2654 late_outs=0 wrong=0 worst_ack_us=46 late_acks=0
+R c sonnet E4 run3 OK 11053/16371 ontime_per_step=400,1202,1996,2084,2283,2654 late_outs=0 wrong=0 worst_ack_us=46 late_acks=0
+R pulse sonnet E1 run1 OK 80/80 worst_us=13016 mean_us=12901 late=0
+R pulse sonnet E1 run2 OK 80/80 worst_us=13025 mean_us=12901 late=0
+R pulse sonnet E1 run3 OK 80/80 worst_us=13017 mean_us=12901 late=0
+R pulse sonnet E2 run1 OK 1188/1188 torn=0 stale=0 worst_answer_us=26 late=0 badpairs=0
+R pulse sonnet E2 run2 OK 1188/1188 torn=0 stale=0 worst_answer_us=25 late=0 badpairs=0
+R pulse sonnet E2 run3 OK 1188/1188 torn=0 stale=0 worst_answer_us=26 late=0 badpairs=0
+R pulse sonnet E3 run1 OK 3840/3840 worst_us=995 mean_us=478 late=0
+R pulse sonnet E3 run2 OK 3840/3840 worst_us=1014 mean_us=479 late=0
+R pulse sonnet E3 run3 OK 3840/3840 worst_us=995 mean_us=479 late=0
+R pulse sonnet E4 run1 FAIL 15285/16371 ontime_per_step=400,1202,2000,2798,3752,2292 late_outs=2407 wrong=0 worst_ack_us=70888 late_acks=57
+R pulse sonnet E4 run2 FAIL 15006/16371 ontime_per_step=400,1202,2000,2798,3752,1718 late_outs=2702 wrong=0 worst_ack_us=48087 late_acks=55
+R pulse sonnet E4 run3 FAIL 15404/16371 ontime_per_step=400,1202,2000,2798,3752,1346 late_outs=3472 wrong=0 worst_ack_us=94837 late_acks=56
+=== end === (unplug the board to run everything again)

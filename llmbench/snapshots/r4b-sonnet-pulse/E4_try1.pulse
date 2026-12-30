@@ -1,0 +1,62 @@
+# core 1 takes a queue of samples (mailbox drops the oldest);
+# core 0 answers touches and, in short chunks, does extra samples when free
+rt_process Touch, mailbox: 4, memory: 256.bytes do
+  on {:touch, x}, every: 4.ms, deadline: 100.us do
+    act :ack, x
+  end
+end
+
+rt_process Front, mailbox: 32, memory: 2.kb do
+  state busy = 0
+  on {:sample, id, v}, every: 1.ms, deadline: 1.ms do
+    if busy == 0 do
+      busy = 1
+      send Helper, {:start, id, v}
+    else
+      send Worker, {:job, id, v}
+    end
+  end
+  on {:free}, deadline: 1.ms do
+    busy = 0
+  end
+end
+
+rt_process Helper, mailbox: 16, memory: 1.kb do
+  state s = 0
+  state hid = 0
+  on {:start, id, v}, deadline: 5.ms do
+    s = v
+    hid = id
+    send Helper, {:chunk, 0}
+    send Helper, {:chunk, 1}
+    send Helper, {:chunk, 2}
+    send Helper, {:chunk, 3}
+    send Helper, {:chunk, 4}
+    send Helper, {:chunk, 5}
+    send Helper, {:chunk, 6}
+    send Helper, {:chunk, 7}
+  end
+  on {:chunk, k}, deadline: 10.ms do
+    t = s
+    repeat 125 as j do
+      t = (t * 33 + t / 32 + k * 125 + j) % 1048573
+    end
+    s = t
+    if k == 7 do
+      act :out, (t % 1000) * 4096 + hid % 4096
+      send Front, {:free}
+    end
+  end
+end
+
+rt_process Worker, mailbox: 64, memory: 4.kb, core: 1 do
+  on {:job, id, v}, deadline: 18.ms do
+    s = v
+    repeat 1000 as j do
+      s = (s * 33 + s / 32 + j) % 1048573
+    end
+    act :out, (s % 1000) * 4096 + id % 4096
+  after_deadline
+    skip
+  end
+end

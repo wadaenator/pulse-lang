@@ -1,0 +1,25 @@
+rt_process Touch, mailbox: 4, memory: 256.bytes do
+  on {:touch, x}, every: 4.ms, deadline: 100.us do
+    act :ack, x
+  end
+end
+
+rt_process Front, mailbox: 16, memory: 1.kb do
+  on {:sample, id, v}, every: 1.ms, deadline: 20.ms do
+    send Calc, {:calc, id % 4096, v, now}
+  end
+end
+
+rt_process Calc, core: 1, mailbox: 64, memory: 3.kb do
+  on {:calc, idm, v, t}, deadline: 20.ms do
+    if now - t <= 18 do
+      s = v
+      repeat 1000 as j do
+        s = (s * 33 + s / 32 + j) % 1048573
+      end
+      act :out, (s % 1000) * 4096 + idm
+    end
+  after_deadline
+    skip
+  end
+end

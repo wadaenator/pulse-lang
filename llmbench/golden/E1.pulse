@@ -1,0 +1,51 @@
+# Sends leave only when a handler finishes, so Main first hands one half to each core; both halves then run
+# at the same time, and Main adds them up when the second arrives.
+rt_process Main, mailbox: 4, memory: 1.kb do
+  state acc = 0
+  state have = 0
+  on {:block, base}, every: 25.ms, deadline: 25.ms do
+    send Low, {:half, base}
+    send High, {:half2, base}
+  end
+  on {:part, s}, deadline: 25.ms do
+    acc = acc + s
+    have = have + 1
+    if have == 2 do
+      act :sum, acc
+      acc = 0
+      have = 0
+    end
+  end
+end
+
+rt_process Low, mailbox: 2, memory: 1.kb do
+  on {:half, base}, deadline: 24.ms do
+    s = 0
+    repeat 30 as h do
+      repeat 1000 as j do
+        k = h * 1000 + j
+        x = base + k
+        x = (x * 33 + x / 32 + 7) % 1048573
+        x = (x * 33 + x / 32 + 7) % 1048573
+        s = s + x % 1009
+      end
+    end
+    send Main, {:part, s}
+  end
+end
+
+rt_process High, core: 1, mailbox: 2, memory: 1.kb do
+  on {:half2, base}, deadline: 24.ms do
+    s = 0
+    repeat 30 as h do
+      repeat 1000 as j do
+        k = 30000 + h * 1000 + j
+        x = base + k
+        x = (x * 33 + x / 32 + 7) % 1048573
+        x = (x * 33 + x / 32 + 7) % 1048573
+        s = s + x % 1009
+      end
+    end
+    send Main, {:part, s}
+  end
+end

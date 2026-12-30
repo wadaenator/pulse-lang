@@ -1,0 +1,30 @@
+# E2: running totals. Core 0 keeps N and TOTAL and answers queries;
+# core 1 computes G for each sample. N and TOTAL change together in one handler.
+rt_process Main, mailbox: 8, memory: 512.bytes do
+  state n = 0
+  state total = 0
+
+  on {:sample, v}, every: 500.us, deadline: 2.ms do
+    send Calc, {:calc, v}
+  end
+
+  on {:done, g}, deadline: 1.ms do
+    n = n + 1
+    total = total + g
+  end
+
+  on {:query}, every: 3.ms, deadline: 100.us do
+    act :n, n
+    act :total, total
+  end
+end
+
+rt_process Calc, mailbox: 8, memory: 512.bytes, core: 1 do
+  on {:calc, v}, deadline: 2.ms do
+    s = v
+    repeat 1000 as j do
+      s = (s * 33 + s / 32 + j) % 1048573
+    end
+    send Main, {:done, s % 1000}
+  end
+end

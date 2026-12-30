@@ -1,0 +1,28 @@
+rt_process Front, mailbox: 8, memory: 512.bytes do
+  on {:sample, v}, every: 500.us, deadline: 2.ms do
+    send Calc, {:calc, v}
+  end
+end
+
+rt_process Calc, core: 1, mailbox: 8, memory: 512.bytes do
+  on {:calc, v}, deadline: 2.ms do
+    s = v
+    repeat 1000 as j do
+      s = (s * 33 + s / 32 + j) % 1048573
+    end
+    send Totals, {:upd, s % 1000}
+  end
+end
+
+rt_process Totals, mailbox: 8, memory: 512.bytes do
+  state cnt = 0
+  state tot = 0
+  on {:upd, g}, deadline: 2.ms do
+    cnt = cnt + 1
+    tot = tot + g
+  end
+  on {:query}, every: 3.ms, deadline: 100.us do
+    act :n, cnt
+    act :total, tot
+  end
+end

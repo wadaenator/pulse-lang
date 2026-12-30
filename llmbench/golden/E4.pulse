@@ -1,0 +1,20 @@
+# Touches on core 0. Samples go to a worker on core 1, declared at the rate it can sustain; when more arrive,
+# its mailbox drops the oldest, and a sample that can no longer finish in time takes the after_deadline branch.
+rt_process Reflex, mailbox: 4, memory: 1.kb do
+  on {:touch, x}, every: 4.ms, deadline: 100.us do
+    act :ack, x
+  end
+end
+
+rt_process Worker, core: 1, mailbox: 64, memory: 4.kb do
+  on {:sample, id, v}, every: 300.us, deadline: 20.ms do
+    x = v
+    repeat 1000 as j do
+      x = (x * 33 + x / 32 + j) % 1048573
+    end
+    g = x % 1000
+    act :out, g * 4096 + id % 4096
+  after_deadline
+    skip
+  end
+end
