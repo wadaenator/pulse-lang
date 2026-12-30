@@ -1,0 +1,114 @@
+# A small pet on the Cheap Yellow Display, with real devices: the touch screen, the light sensor, the BOOT button,
+# the RGB LED and the speaker. Pulse checks every deadline below for the ESP32, including reading the devices.
+
+input {:touch, x, y}, from: touch, every: 20.ms      # finger on the screen, read every 20 ms
+input {:light, level}, from: adc(34), every: 100.ms  # light sensor: low in the light, high in the dark
+input {:button, down}, from: pin(0), every: 20.ms, active: low   # the BOOT button: feed the pet
+input {:tick}, from: timer, every: 100.ms            # the pet's clock
+
+output :red, to: pin(4), active: low
+output :green, to: pin(16), active: low
+output :blue, to: pin(17), active: low
+output :face, to: screen      # 0 asleep, 1 content, 2 happy, 3 hungry, 4 startled, 5 eating
+output :food, to: screen      # 0 to 100
+output :beep, to: speaker(26) # a tone of this many milliseconds
+output :light, to: screen     # the last light reading, so you can see what the sensor gives
+
+rt_process Pet, mailbox: 8, memory: 1.kb do
+  state food = 80
+  state awake = 1
+  state pets = 0
+  state mood_until = 0
+  state face = 1
+  state dark_for = 0
+  state started = 0
+
+  # A finger on the screen. A sleeping pet startles; an awake one enjoys three strokes in a row.
+  on {:touch, x, y}, deadline: 5.ms do
+    if awake == 0 do
+      awake = 1
+      face = 4
+      mood_until = now + 1500
+      act :face, 4
+      act :red, 1
+      act :beep, 40
+    else
+      pets = pets + 1
+      if pets >= 3 do
+        face = 2
+        mood_until = now + 2000
+        act :face, 2
+        act :green, 1
+        act :beep, 15
+        pets = 0
+      end
+    end
+  end
+
+  # The BOOT button feeds it.
+  on {:button, down}, deadline: 10.ms do
+    if down == 1 do
+      food = min(100, food + 30)
+      face = 5
+      mood_until = now + 1200
+      act :face, 5
+      act :food, food
+      act :beep, 80
+    end
+  end
+
+  # Two seconds of darkness put it to sleep; light wakes it. On this board the sensor gives about 0 in room light
+  # and about 300 under a hand over the right side of the board.
+  on {:light, level}, deadline: 50.ms do
+    act :light, level
+    if level > 150 do
+      dark_for = dark_for + 1
+      if dark_for >= 20 and awake == 1 do
+        awake = 0
+        face = 0
+        act :face, 0
+        act :red, 0
+        act :green, 0
+        act :blue, 1
+      end
+    else
+      dark_for = 0
+      if awake == 0 do
+        awake = 1
+        face = 1
+        act :face, 1
+        act :blue, 0
+      end
+    end
+  end
+
+  # Every 100 ms: it gets a little hungrier, and its mood fades back.
+  on {:tick}, deadline: 50.ms do
+    if started == 0 do
+      started = 1
+      act :face, face
+      act :food, food
+    end
+    if now % 1000 < 100 do
+      food = max(0, food - 1 + (1 - awake))
+      act :food, food
+    end
+    if awake == 1 and now > mood_until do
+      if food < 25 do
+        if face != 3 do
+          face = 3
+          act :face, 3
+          act :beep, 200
+        end
+        act :red, (now / 500) % 2
+      else
+        if face != 1 do
+          face = 1
+          act :face, 1
+          act :red, 0
+          act :green, 0
+        end
+      end
+    end
+  end
+end

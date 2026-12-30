@@ -74,3 +74,13 @@ build does not run its test schedule.
 ## Licence
 
 MIT, see `LICENSE`.
+
+## Devices: the Pulse pet (Experiment 15)
+
+Pulse programs can now bind messages and actions to real devices:
+
+    input {:touch, x, y}, from: touch, every: 20.ms
+    input {:light, level}, from: adc(34), every: 100.ms
+    output :red, to: pin(4), active: low
+
+An input is read at its interval and gives at most one message per interval, so the compiler's rates hold on the hardware; the compiler also counts the cost of reading each device (`intakeCycles` in `targets.js`). `pet.pulse` is a small pet for the ESP32-2432S028 ("Cheap Yellow Display") using its touch screen, BOOT button, light sensor, RGB LED and speaker; `esp32_pet/` is the ESP-IDF project (`node -e` with `toC` regenerates `esp32_pet/main/brain.gen.c`, then `idf.py build`). On the board every handler answered within 255 µs of its message's arrival, inside the compiler's bound of 300 µs.

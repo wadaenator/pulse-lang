@@ -43,6 +43,11 @@ static void advance(int64_t T) {
     if (busy) { if (job_end > T) return; busy = 0; clk = job_end; flush_out(clk); }
     if (!n_q) { if (clk < T) clk = T; return; }
     if (clk >= T) return;
+#ifdef PULSE_REALTIME
+    /* Running for real, T is the time now: a core that has fallen behind starts its next job now, not at its
+       lagging clock, so messages it creates do not get early deadlines that push ahead of fresh ones. */
+    clk = T;
+#endif
     PULSE_BEGIN();
     int b = -1; for (int k = 0; k < N_HANDLER; k++) if (head[k] >= 0 && (b < 0 || earlier(head[k], head[b]))) b = k;
     int i = pop(b); Msg m = pool[i]; release(i); const Handler *H = &table[m.h]; count[H->pid]--; n_q--;

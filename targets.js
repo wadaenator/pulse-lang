@@ -29,5 +29,5 @@ module.exports = {
   // ESP32 (NodeMCU WROOM-32, Xtensa LX6, 240 MHz, Wi-Fi off), board 2026-12-26, 2.17 million runs per handler.
   // Timing mode: worst 5.23 cycles per step (loop rounds). FreeRTOS ticks reach both cores (about 1,100 cycles each),
   // and a dispatch measured up to 5,796 cycles with a nearly full queue, so both allowances are set from those.
-  'esp32': { name: 'ESP32 (Xtensa LX6) at 240 MHz', hz: 240e6, cyclesPerStep: 6, dispatchBase: 1540, dispatchPerMessage: 68.8, interruptCycles: 1300 }
+  'esp32': { name: 'ESP32 (Xtensa LX6) at 240 MHz', hz: 240e6, cyclesPerStep: 6, dispatchBase: 1540, dispatchPerMessage: 68.8, interruptCycles: 1300, intakeCycles: { adc: 60000, default: 2000 } }  /* adc: one read took up to 233 µs on the CYD (2026-12-30) */
 };

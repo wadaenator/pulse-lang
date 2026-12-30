@@ -1,0 +1,5 @@
+# The Pulse brain and its scheduler run from IRAM on core 1, as in the timing suites.
+[mapping:pulse_brain]
+archive: libmain.a
+entries:
+    brain_rt (noflash)

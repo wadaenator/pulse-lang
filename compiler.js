@@ -90,8 +90,24 @@
       }
       fail(t, `did not expect "${t.v}" here`);
     }
-    const procs = [];
+    const procs = [], inputs = [], outputs = [];
+    // A device: a name, optionally with one number, such as touch, timer, pin(0), adc(34), speaker(26)
+    function device() { const d = want('id'); let n = null; if (opt('(')) { n = want('num').v; want(')'); } return { dev: d.v, n, line: d.line }; }
     while (!at('eof')) {
+      if (at('id') && peek().v === 'input') {   // input {:name, fields}, from: device, every: time [, active: low]
+        const t = next(), pat = tuple(true); let d = null, every = null, low = false;
+        while (opt(',')) { const k = want('id'); want(':');
+          if (k.v === 'from') d = device(); else if (k.v === 'every') every = time(want('num')); else if (k.v === 'active') { const a = want('id').v; if (a !== 'low' && a !== 'high') fail(k, 'active must be low or high'); low = a === 'low'; } else fail(k, `unknown option "${k.v}" for an input. Allowed: from, every, active`); }
+        if (!d) fail(t, `the input {:${pat.m}} needs a device, such as from: pin(0)`); if (!every) fail(t, `the input {:${pat.m}} needs every:, the interval at which the device is read or the shortest time between its messages`);
+        inputs.push({ m: pat.m, fields: pat.a, ...d, every, low, line: t.line }); continue;
+      }
+      if (at('id') && peek().v === 'output') {  // output :name, to: device [, active: low]
+        const t = next(), a = want('atom'); let d = null, low = false;
+        while (opt(',')) { const k = want('id'); want(':');
+          if (k.v === 'to') d = device(); else if (k.v === 'active') { const v = want('id').v; if (v !== 'low' && v !== 'high') fail(k, 'active must be low or high'); low = v === 'low'; } else fail(k, `unknown option "${k.v}" for an output. Allowed: to, active`); }
+        if (!d) fail(t, `the output :${a.v} needs a device, such as to: pin(4)`);
+        outputs.push({ name: a.v, ...d, low, line: t.line }); continue;
+      }
       const h = want('rt_process'), P = { name: want('id').v, line: h.line, state: [], neurons: [], on: [] };
       const o = options(['mailbox', 'memory', 'core']); want('do');
       if (!o.mailbox) fail(h, `${P.name} needs a mailbox size, such as mailbox: 8`);
@@ -115,6 +131,7 @@
       want('end'); procs.push(P);
     }
     if (!procs.length) fail(1, 'no rt_process found');
+    procs.inputs = inputs; procs.outputs = outputs;
     return procs;
   }
 
@@ -129,8 +146,20 @@
   function decay(v, leak, dt) { if (dt > 63) return 0; let p = leak; for (let b = 0; b < 6; b++) { if (dt >> b & 1) v = Math.imul(v, p) >> 8; p = (p * p) >> 8; } return v; }
 
   function compile(src, opt = {}) {
-    ACTS = opt.acts || CAT_ACTS;
-    const T = opt.target, procs = parse(src);
+    const declared = [...src.matchAll(/^\s*output\s+:([a-z_]\w*)/gm)].map(m => m[1]);
+    ACTS = opt.acts || (declared.length ? declared : CAT_ACTS);
+    const T = opt.target, procs = parse(src), inputs = procs.inputs, outputs = procs.outputs;
+    const IN_DEV = ['timer', 'pin', 'adc', 'touch'], OUT_DEV = ['pin', 'screen', 'speaker', 'log'];
+    for (const I of inputs) { if (!IN_DEV.includes(I.dev)) fail(I, `unknown input device "${I.dev}". Known: ${IN_DEV.join(', ')}`); if ((I.dev === 'pin' || I.dev === 'adc') && I.n == null) fail(I, `${I.dev} needs a number, such as ${I.dev}(${I.dev === 'pin' ? 0 : 34})`); }
+    for (const O of outputs) { if (!OUT_DEV.includes(O.dev)) fail(O, `unknown output device "${O.dev}". Known: ${OUT_DEV.join(', ')}`); if ((O.dev === 'pin' || O.dev === 'speaker') && O.n == null) fail(O, `${O.dev} needs a number, such as ${O.dev}(${O.dev === 'pin' ? 4 : 26})`); }
+    for (const O of outputs) if (outputs.filter(x => x.name === O.name).length > 1) fail(O, `the output :${O.name} is declared twice`);
+    // An input is read by the board at its every: interval and gives at most one message per interval, so the
+    // rate the compiler checks is guaranteed on the hardware too. Its handler takes that rate.
+    for (const I of inputs) { const H = procs.flatMap(P => P.on).find(h => h.m === I.m);
+      if (!H) fail(I, `the input {:${I.m}} has no handler: add on {:${I.m}${I.fields.map(f => ', ' + f).join('')}} to a process`);
+      if (H.params.length !== I.fields.length) fail(H, `{:${I.m}} has ${H.params.length} fields but its input gives ${I.fields.length}`);
+      if (H.every && H.every !== I.every) fail(H, `{:${I.m}} says every: ${H.every / 1000} ms but its input is read every ${I.every / 1000} ms: leave every: out, the input sets it`);
+      H.every = I.every; H.input = I; }
     // A target turns steps into real time on a chip, and adds the scheduler's dispatch cost and the longest interrupt.
     const usPerStep = T ? T.cyclesPerStep / T.hz * 1e6 : (opt.usPerStep || 10);
     // Dispatch cost. The default scheduler (pulse_sched.h) keeps one queue per handler, so a dispatch compares the
@@ -142,7 +171,12 @@
     const nHandlers = procs.reduce((a, P) => a + (P.on ? P.on.length : 0), 0);
     const scan = T => T.dispatchBase != null ? T.dispatchBase + T.dispatchPerMessage * Math.max(0, pool - 1) : (T.dispatchCycles || 0);
     const dispatch = !T ? 0 : opt.scheduler !== 'scan' && T.queueBase != null ? T.queueBase + T.queuePerHandler * nHandlers : scan(T);
-    const extra = T ? (2 * dispatch + (T.interruptCycles || 0)) / T.hz * 1e6 : 0;
+    // Taking in a device message (reading it and queueing it) also costs time on the core that reads the devices,
+    // core 0: once per message in the load, and once for every input in the wait before a handler can start.
+    // T.intakeCycles is a number, or per device: { adc: ..., default: ... } (measured on the board)
+    const intakeOf = I => !T ? 0 : (typeof T.intakeCycles === 'object' ? (T.intakeCycles[I.dev] != null ? T.intakeCycles[I.dev] : T.intakeCycles.default || 0) : T.intakeCycles || 0) / T.hz * 1e6;
+    const intake = 0, intakeAll = inputs.reduce((a, I) => a + intakeOf(I), 0);
+    const extra = T ? (2 * dispatch + (T.interruptCycles || 0)) / T.hz * 1e6 + intakeAll : 0;
     const find = {}, handlers = [];
     procs.forEach((P, pid) => {
       if (find[P.name]) fail(P, `process ${P.name} is declared twice`);
@@ -248,9 +282,9 @@
     const ms = v => +(v / 1000).toFixed(4);
     const cores = [...new Set(procs.map(P => P.core))];
     for (const h of handlers) { const same = handlers.filter(x => x !== h && x.core === h.core); h.block = Math.max(0, ...same.map(x => x.worst)); h.quickest = h.worst + h.block + extra; if (h.quickest > h.deadline) fail(h, `{:${h.m}} can take ${ms(h.quickest)} ms (its own ${ms(h.worst)} ms plus waiting for the longest other handler${cores.length > 1 ? ' on core ' + h.core : ''}${T ? ', two dispatches and the longest interrupt on ' + T.name : ''}), but its deadline is ${h.deadline / 1000} ms`); }
-    const loads = [0, 1].map(c => handlers.filter(h => h.core === c).reduce((a, h) => a + h.rate * h.worst / 1e6, 0)), load = Math.max(...loads);
+    const loads = [0, 1].map(c => handlers.filter(h => h.core === c).reduce((a, h) => a + h.rate * h.worst / 1e6, 0) + (c === 0 ? inputs.reduce((a, I) => a + intakeOf(I) / I.every, 0) : 0)), load = Math.max(...loads);
     loads.forEach((l, c) => { if (l > 1) fail(1, cores.length > 1 ? `core ${c} could be needed ${Math.round(l * 100)}% of the time. The limit is 100%` : `this program could need ${Math.round(l * 100)}% of the chip. The limit is 100%`); });
-    return { procs, handlers, init, words, load, loads, cores: cores.length, longest, usPerStep, extra, dispatchCycles: dispatch, target: T, memory: procs.reduce((a, p) => a + p.used, 0), acts: ACTS, id: (p, m) => find[p] && find[p].h[m] ? find[p].h[m].id : -1 };
+    return { procs, handlers, init, words, load, loads, cores: cores.length, inputs, outputs, longest, usPerStep, extra, dispatchCycles: dispatch, target: T, memory: procs.reduce((a, p) => a + p.used, 0), acts: ACTS, id: (p, m) => find[p] && find[p].h[m] ? find[p].h[m].id : -1 };
   }
 
   function toC(prog, src) {
@@ -263,6 +297,11 @@
     const fn = (h, code, late) => { const names = [...h.locals.keys()]; return `\n/* ${h.proc} on {:${h.m}}${late ? ', after its deadline' : ''} */\nstatic void h${h.id}${late ? '_late' : ''}(const i32 *a) {\n  ${names.map(n => `i32 v_${n} = ${h.params.includes(n) ? `a[${h.params.indexOf(n)}]` : 0}; (void)v_${n};`).join('\n  ')}\n  (void)a;\n${code.replace(/^  /gm, '')}}\n`; };
     const on1 = (h, code) => h.core === 1 ? code.replace(/\bS \+=/g, 'S1 +=').replace(/\bNOW\b/g, 'NOW1').replace(/\bp_send\(/g, 'p_send1(').replace(/\bp_act\(/g, 'p_act1(').replace(/\bneuron\(/g, 'neuron1(') : code;
     for (const h of prog.handlers) { c += fn(h, on1(h, h.bodyC)); if (h.lateC != null) c += fn(h, on1(h, h.lateC), true); }
+    if (prog.inputs.length || prog.outputs.length) {
+      const DEV = { timer: 'PIO_TIMER', pin: 'PIO_PIN', adc: 'PIO_ADC', touch: 'PIO_TOUCH', screen: 'PIO_SCREEN', speaker: 'PIO_SPEAKER', log: 'PIO_LOG' };
+      c += `\n/* devices: inputs give messages at most once per period; outputs take the value of an act */\n#include "pulse_io.h"\n#define N_INPUT ${prog.inputs.length}\nstatic const PulseInput pulse_inputs[${Math.max(1, prog.inputs.length)}] = {${prog.inputs.map(I => `{${prog.handlers.find(h => h.m === I.m).id}, ${DEV[I.dev]}, ${I.n == null ? -1 : I.n}, ${I.every}, ${I.low ? 1 : 0}, "${I.m}"}`).join(', ') || '{0}'}};\n`;
+      c += `#define N_OUTPUT ${prog.acts.length}\nstatic const PulseOutput pulse_outputs[${prog.acts.length}] = {${prog.acts.map(a => { const O = prog.outputs.find(o => o.name === a); return O ? `{${DEV[O.dev]}, ${O.n == null ? -1 : O.n}, ${O.low ? 1 : 0}, "${a}"}` : `{PIO_NONE, -1, 0, "${a}"}`; }).join(', ')}};\n`;
+    }
     c += `\nconst int box_size[N_PROC] = {${box.join(', ')}};\nconst Handler table[N_HANDLER] = {\n${prog.handlers.map(h => `  {h${h.id}, ${h.lateC != null ? `h${h.id}_late` : '0'}, ${h.pid}, ${h.deadline}, ${h.stepsBody}, "${h.proc}:${h.m}", ${h.core}},`).join('\n')}\n};\n`;
     return c;
   }
