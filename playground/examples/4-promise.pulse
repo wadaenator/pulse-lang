@@ -1,0 +1,17 @@
+# A function can promise something about its result.
+# This promise is false, and the compiler shows why.
+# To fix it, change 1000000 to 1048573.
+
+output :out, to: log
+
+fn mix(s, j) do
+  requires s >= 0 and s < 1048573 and j >= 0 and j < 1000
+  ensures result >= 0 and result < 1000000
+  return (s * 33 + s / 32 + j) % 1048573
+end
+
+rt_process Mixer, mailbox: 4, memory: 1.kb do
+  on {:sample, v: 0..1048572}, every: 1.ms, deadline: 1.ms do
+    act :out, mix(v, 7)
+  end
+end

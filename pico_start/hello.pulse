@@ -1,0 +1,37 @@
+# A first program for the Pico 2. It needs nothing but the board and a USB cable:
+# open the serial port to see the log. The rest is optional.
+#   LED on pin 15 (through a resistor): blinks.   Button from pin 14 to ground: makes it blink fast for a while.
+
+input {:tick}, from: timer, every: 100.ms
+input {:button, down}, from: pin(14), every: 20.ms, active: low
+
+output :led, to: pin(15)
+output :seconds, to: log
+output :pressed, to: log
+
+rt_process Hello, mailbox: 8, memory: 1.kb do
+  state ticks = 0
+  state fast = 0
+  state was_down = 0
+
+  on {:tick}, deadline: 5.ms do
+    ticks = (ticks + 1) % 36000
+    if fast > 0 do
+      fast = fast - 1
+      act :led, ticks % 2
+    else
+      act :led, ticks / 5 % 2
+    end
+    if ticks % 10 == 0 do
+      act :seconds, ticks / 10
+    end
+  end
+
+  on {:button, down}, deadline: 5.ms do
+    if down == 1 and was_down == 0 do
+      fast = 20
+      act :pressed, 1
+    end
+    was_down = down
+  end
+end

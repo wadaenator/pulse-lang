@@ -16,3 +16,5 @@ managed_components/
 ext_bits
 ext_mc
 ext_test_*
+build/
+node_modules/

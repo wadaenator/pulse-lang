@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse playground</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23b8f5d0'/%3E%3Cpath d='M3 17h7l3-9 5 17 4-11 2 3h5' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="claude:search" content="A code playground for Pulse, a small real-time language for microcontrollers. You edit a program, see at once whether the compiler accepts its deadlines and promises, watch it run on a simulated chip, overload it, and read the generated C. Black, white and mint, with a code editor and a timeline. Also a language sandbox or REPL.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#f2fff8);--mint:light-dark(#b8f5d0,#0f3d26);--soft:light-dark(#4a4a4a,#b5c4bb);--line:light-dark(#000,#3f5a4b);--code:light-dark(#fff,#0b0f0d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:18px}
+p{margin:.5em 0;max-width:68ch}a{color:inherit}.in{max-width:1240px;margin:auto;padding-inline:16px}
+code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,monospace}pre,.scroll{overflow-x:auto}
+button,select{font:600 16px/1.2 Inter,system-ui,sans-serif;min-height:44px;padding:9px 14px;border:2px solid var(--line);border-radius:0;background:var(--bg);color:var(--ink);cursor:pointer;max-width:100%}
+button:hover{background:var(--mint)}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:20px 0 14px}h1{font-size:clamp(32px,5vw,48px)}
+#ex{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px}#ex button{flex:none}#ex [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border-block:2px solid var(--line)}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr)}}
+.ed{display:grid;grid-template-columns:52px minmax(0,1fr);background:var(--code);height:clamp(380px,62vh,640px)}
+#gut{overflow:hidden;text-align:right;font:14px/22px "JetBrains Mono",monospace;padding:14px 0;color:var(--soft);user-select:none;white-space:pre}#gut b{display:block;font-weight:400;padding-right:10px}#gut b.bad{background:var(--ink);color:var(--bg);font-weight:700}
+#src{border:0;resize:none;background:transparent;color:var(--ink);font-size:16px;line-height:22px;padding:14px 12px 14px 4px;white-space:pre;overflow:auto;tab-size:2;outline-offset:-3px}
+@media(min-width:700px){#src{font-size:14px}}
+#res{background:var(--mint);padding:22px clamp(16px,3vw,32px);border-left:2px solid var(--line);display:flex;flex-direction:column;gap:14px;overflow:auto;max-height:640px}
+#res.no{background:var(--ink);color:var(--bg)}@media(max-width:860px){#res{border-left:0;border-top:2px solid var(--line);max-height:none}}
+#verdict{font:700 clamp(28px,3.6vw,42px)/1.05 "Space Grotesk",Inter,sans-serif}#why{font-size:17px;max-width:60ch;overflow-wrap:anywhere}
+.h{display:grid;gap:3px}.h div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:15px}.h code{font-size:14px}.bar{height:14px;border:2px solid currentColor;position:relative}.bar i{position:absolute;inset:0 auto 0 0;background:currentColor}
+</style>
+<header class="in"><h1>Pulse playground</h1><p>Pulse is a small language for microcontrollers that must respond on time. The compiler refuses a program that could miss a deadline. Pick an example, change the code and see what it says.</p>
+<div id="ex" role="group" aria-label="Examples"></div></header>
+<div class="work"><div class="ed"><div id="gut" aria-hidden="true"></div><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Pulse program" aria-describedby="why" wrap="off"></textarea></div>
+<section id="res" aria-live="polite"><div id="verdict">Checking…</div><div id="why"></div><div id="bars" style="display:grid;gap:12px"></div></section></div>
+<style>
+#run{padding-block:22px 34px}#run .row{margin:12px 0}.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--line);border:2px solid var(--line);margin:14px 0}.st div{background:var(--bg);padding:10px 12px;font-size:14px}.st b{display:block;font:700 clamp(22px,3vw,32px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.st{grid-template-columns:repeat(2,minmax(0,1fr))}}#tl{display:block;width:100%}#tl text{font:13px "JetBrains Mono",monospace;fill:var(--ink)}
+.two{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.two pre{margin:8px 0 0;border:2px solid var(--line);padding:12px;height:260px;overflow:auto;font-size:13px;line-height:20px}
+[hidden]{display:none!important}
+</style>
+<section id="run" class="in"><h2>Run it on a simulated chip</h2>
+<div class="row"><label class="f">Chip<select id="chip"><option value="rp2350-arm">Raspberry Pi Pico 2, Arm</option><option value="rp2350-riscv">Raspberry Pi Pico 2, RISC-V</option><option value="esp32">ESP32</option></select></label>
+<label class="f">Messages arrive<select id="speed"><option value="1">As often as promised</option><option value="2">2 times faster</option><option value="5">5 times faster</option><option value="10">10 times faster</option><option value="25">25 times faster</option></select></label>
+<label class="f">Show the first<select id="win"><option value="1000">1 ms</option><option value="10000">10 ms</option><option value="100000">100 ms</option><option value="1000000">1 second</option><option value="3000000">3 seconds</option></select></label>
+<button id="copy" type="button">Copy program</button><button id="reset" type="button">Undo my changes</button></div>
+<div class="st"><div><b id="s1">0</b>messages handled</div><div><b id="s2">0</b>finished too late</div><div><b id="s3">0</b>dropped, mailbox full</div><div><b id="s4">0</b>slowest answer</div></div>
+<svg id="tl" role="img" aria-label="Timeline of which message handler runs when"></svg>
+<p id="note" style="color:var(--soft);font-size:15px"></p>
+<div class="two" id="out"><div><h3>What the program did</h3><pre id="acts" tabindex="0"></pre></div><div><h3>The C code it becomes</h3><pre id="c" tabindex="0"></pre></div></div></section>
+<style>
+#ref{background:var(--mint);padding:34px 0}#ref dl{display:grid;gap:14px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin:16px 0 0}#ref dl div{border-top:2px solid var(--line);padding-top:8px}dt code{font-size:14px;font-weight:700;overflow-wrap:anywhere}dd{margin:4px 0 0}
+#own{padding-block:34px}#own pre{border:2px solid var(--line);padding:12px;font-size:14px}footer{border-top:2px solid var(--line);padding:16px 0 30px;font-size:15px;color:var(--soft)}
+</style>
+<section id="ref"><div class="in"><h2>The language in ten lines</h2><dl>
+<div><dt><code>rt_process Name, mailbox: 4, memory: 1.kb do … end</code></dt><dd>A process with its own memory. Add <code>core: 1</code> to run it on the second core.</dd></div>
+<div><dt><code>on {:msg, x: 0..99}, every: 4.ms, deadline: 100.us do … end</code></dt><dd>What to do with a message. <code>every:</code> is a promise about messages from outside; leave it out when your own program sends them.</dd></div>
+<div><dt><code>state count = 0</code></dt><dd>Memory that stays. <code>state list[8] = 0</code> is a list.</dd></div>
+<div><dt><code>act :name, value</code></dt><dd>Do something in the outside world. Declare it with <code>output :name, to: pin(15)</code> or <code>to: log</code>.</dd></div>
+<div><dt><code>send Other, {:msg, x}</code></dt><dd>Send a message to a process. Add <code>after 5.ms</code> for a timer.</dd></div>
+<div><dt><code>repeat 100 as i do … end</code></dt><dd>The only loop: a fixed number, up to 1000.</dd></div>
+<div><dt><code>if a &lt; b and not c do … else … end</code></dt><dd>Choices. True is 1, false is 0.</dd></div>
+<div><dt><code>fn f(a, b) do … return a + b end</code></dt><dd>A function that only computes. It can state <code>requires</code> and <code>ensures</code>.</dd></div>
+<div><dt><code>after_deadline</code></dt><dd>At the end of a handler: what to do instead when it would be too late.</dd></div>
+<div><dt><code>+ - * / % &amp; | ^ &lt;&lt; &gt;&gt; abs min max now</code></dt><dd>Whole numbers of 32 bits only. Dividing by zero gives 0.</dd></div>
+</dl></div></section>
+<section id="own" class="in"><h2>Try it on your own board</h2><p>You need Node 18 or later. This checks a program and writes the C code:</p>
+<pre>git clone https://github.com/wadaenator/pulse-lang
+cd pulse-lang
+node pulse.js check playground/examples/1-reflex.pulse</pre>
+<p>The README explains how to put a program on a Raspberry Pi Pico 2. Got stuck, or did the compiler refuse something that should work? That is exactly what we want to hear: <a href="https://github.com/wadaenator/pulse-lang/issues">open an issue</a> with your program.</p></section>
+<footer><div class="in">Pulse is a research prototype by Mano Casteleijn, made with Claude. The simulator uses the compiler’s planned times, which are measured costs with a margin; a real chip is usually faster. Everything on this page runs in your browser.</div></footer>
+<script>var module={exports:{}};</script><script src="../compiler.js"></script>
+<script>const Pulse=module.exports;module={exports:{}};</script><script src="../runtime.js"></script>
+<script>const {Runtime}=module.exports;module={exports:{}};</script><script src="../targets.js"></script>
+<script>const Targets=module.exports;</script><script src="examples.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const us=v=>v>=1e6?+(v/1e6).toFixed(2)+' s':v>=1000?+(v/1000).toFixed(v<10000?2:1)+' ms':+v.toFixed(v<10?1:0)+' µs';
+const store={get(){try{return JSON.parse(localStorage.getItem('pulse-playground'))||{}}catch{return{}}},set(o){try{localStorage.setItem('pulse-playground',JSON.stringify(o))}catch{}}};
+let cur=0,prog=null,drafts=store.get().drafts||{},timer=0;
+$('ex').innerHTML=EXAMPLES.map((e,i)=>`<button type="button" data-i="${i}">${esc(e.title)}</button>`).join('');
+function open(i,keep){cur=i;const e=EXAMPLES[i];$('src').value=drafts[e.id]??e.src;$('src').scrollTop=0;if(!keep){$('win').value=e.win;$('speed').value=1}
+  [...$('ex').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));check()}
+function gutter(bad){const n=$('src').value.split('\n').length;$('gut').innerHTML=Array.from({length:n},(_,i)=>`<b${i+1===bad?' class="bad"':''}>${i+1}</b>`).join('');$('gut').scrollTop=$('src').scrollTop}
+function check(){
+  const src=$('src').value;let err=null;
+  try{prog=Pulse.compile(src,{target:Targets[$('chip').value]})}catch(e){err=e;prog=null}
+  $('res').className=err?'no':'';
+  if(err){const m=/^Line (\d+): ([\s\S]*)$/.exec(err.message);gutter(m&&$('src').value.trim()?+m[1]:0);if(m&&!$('src').value.trim())m[2]='there is no program yet. Pick an example above to start from';$('verdict').textContent=m?'Refused at line '+m[1]:'Refused';$('why').textContent=(m?m[2]:err.message)+'.';$('bars').innerHTML=''}
+  else{gutter(0);const L=prog.loads.map(l=>l<.01?'1':Math.round(l*100)),two=prog.procs.some(q=>q.core);$('verdict').textContent='Accepted';
+    $('why').textContent=`Every message is answered before its deadline, as long as messages come no more often than promised. ${two?`Core 0 is busy at most ${L[0]}% of the time, core 1 at most ${L[1]}%`:`The chip is busy at most ${Math.max(...L.map(Number))}% of the time`}.`;
+    const proof=(prog.fns||[]).filter(f=>f.proof).map(f=>`<div>The promise of <code>${esc(f.name)}</code> holds ${f.proof==='ranges'?'for every allowed value':'in '+esc(f.proof)}.</div>`).join('');
+    $('bars').innerHTML=prog.handlers.map(h=>`<div class="h"><div><code>${esc(h.proc)} :${esc(h.m)}</code><span>${us(h.quickest)} of ${us(h.deadline)}</span></div><div class="bar"><i style="width:${Math.max(.6,Math.min(100,h.quickest/h.deadline*100))}%"></i></div></div>`).join('')+proof}
+  run()}
+function run(){
+  const W=+$('win').value,x=+$('speed').value;
+  if(!prog){for(const i of['s1','s2','s3','s4'])$(i).textContent='–';$('tl').innerHTML='';$('tl').setAttribute('height',0);$('note').textContent='A refused program does not run. Fix the marked line first.';$('out').hidden=true;return}
+  $('out').hidden=false;
+  $('c').textContent=Pulse.toC(prog);
+  let seed=7;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648,ev=[];
+  prog.handlers.forEach((h,k)=>{if(!h.every)return;const p=h.every/x;for(let t=Math.min(p*.1,W*.05)*(1+k*.7),n=0;t<W&&n<20000;t+=p*h.burst)for(let b=0;b<h.burst;b++,n++)ev.push([t+b*20,h.id,h.params.map((_,i)=>{const r=h.ranges[i]||[0,999];return Math.floor(r[0]+rnd()*(r[1]-r[0]+1))})])});
+  ev.sort((a,b)=>a[0]-b[0]);
+  const acts=[],runs=[];let slow=0,late=0,done=0,na=0;
+  const rt=new Runtime(prog,{onAct:(a,v,t)=>{na++;if(acts.length<400)acts.push(`${us(t).padStart(9)}  ${prog.acts[a]} ${v}`)},
+    onRun:(pid,h,s,e,skip,c)=>{const m=rt.cores[c].job.m,H=prog.handlers[h];done++;slow=Math.max(slow,e-m.t);const l=e>m.due;if(l&&!(skip&&H.runLate))late++;runs.push([h,s,e,skip&&H.runLate?2:l?1:0])}});
+  try{for(const[t,h,a]of ev)rt.post(h,a,t);rt.advance(W)}catch(e){$('note').textContent='The simulation stopped: '+e.message;return}
+  $('s1').textContent=done.toLocaleString('en');$('s2').textContent=late.toLocaleString('en');$('s3').textContent=rt.stats.dropped.toLocaleString('en');$('s4').textContent=done?us(slow):'–';
+  const sk=runs.filter(r=>r[3]===2).length;
+  $('acts').textContent=acts.length?acts.join('\n')+(na>400?`\n… and ${(na-400).toLocaleString('en')} more`:''):'Nothing in this period. Show a longer period.';
+  $('note').textContent=(x>1?`Messages come ${x} times faster than the program promises, so the compiler’s guarantee no longer covers it. `:'')+(sk?`${sk.toLocaleString('en')} messages took the after_deadline branch: too late to be useful, so skipped. `:'')+(rt.stats.dropped?'When a mailbox is full, the oldest message makes room for the newest.':x>1&&!late&&!sk?'It still kept up.':'')+(x===1?'Input values are made up, within the ranges you declare.':'');
+  draw(runs,W)}
+let last=null;
+function draw(runs,W){last=[runs,W];const s=$('tl'),w=s.clientWidth||600,lh=34,H=prog?prog.handlers:[],pad=Math.min(190,w*.38),pw=w-pad-6,h=H.length*lh+30;s.setAttribute('height',h);s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  let o=H.map((k,i)=>`<text x="0" y="${i*lh+22}">${esc((k.proc+' :'+k.m).slice(0,Math.floor(pad/8)-1))}</text><line x1="${pad}" x2="${w-6}" y1="${i*lh+30}" y2="${i*lh+30}" stroke="var(--line)" opacity=".35"/>`).join('');
+  const seen={};for(const[k,a,b,l]of runs){const x=pad+a/W*pw,z=Math.max(2,(b-a)/W*pw);if(x>w)continue;const q=k+'|'+Math.round(x)+'|'+l;if(z<=2&&seen[q])continue;seen[q]=1;const y=k*lh+6;o+=l===2?`<rect x="${x}" y="${y+12}" width="${z}" height="9" fill="var(--soft)"/>`:`<rect x="${x}" y="${y}" width="${Math.min(z,w-x)}" height="21" fill="${l?'none':'var(--ink)'}" stroke="var(--ink)" stroke-width="${l?2:0}"/>`}
+  const n=w<520?2:4;for(let i=0;i<=n;i++)o+=`<text x="${pad+pw*i/n}" y="${h-4}" text-anchor="${i===0?'start':i===n?'end':'middle'}">${i?us(W*i/n):'0'}</text>`;
+  s.innerHTML=o}
+const ro=new ResizeObserver(()=>{if(prog&&last)draw(...last)});ro.observe($('run'));
+$('src').addEventListener('input',()=>{const e=EXAMPLES[cur];if($('src').value===e.src)delete drafts[e.id];else drafts[e.id]=$('src').value;store.set({drafts});clearTimeout(timer);timer=setTimeout(check,250)});
+$('src').addEventListener('scroll',()=>{$('gut').scrollTop=$('src').scrollTop});
+$('src').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){const t=e.target,l=t.value.slice(0,t.selectionStart).split('\n').pop(),ind=l.match(/^ */)[0]+(/\bdo$|^\s*(else|after_deadline)$/.test(l.trimEnd())?'  ':'');e.preventDefault();document.execCommand('insertText',false,'\n'+ind)}});
+for(const i of['chip','speed','win'])$(i).addEventListener('change',()=>i==='chip'?check():run());
+$('reset').addEventListener('click',()=>{delete drafts[EXAMPLES[cur].id];store.set({drafts});open(cur,true)});
+$('copy').addEventListener('click',async()=>{let ok=true;try{await navigator.clipboard.writeText($('src').value)}catch{ok=false;$('src').select()}$('copy').textContent=ok?'Copied':'Selected: press Ctrl+C';setTimeout(()=>$('copy').textContent='Copy program',1800)});
+$('ex').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;history.replaceState(null,'','#'+EXAMPLES[i].id);open(i)}});
+const fromHash=()=>{const i=EXAMPLES.findIndex(e=>'#'+e.id===location.hash);open(i<0?0:i)};addEventListener('hashchange',fromHash);fromHash();
+}
+</script></body></html>

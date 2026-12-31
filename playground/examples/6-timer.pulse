@@ -1,0 +1,20 @@
+# A process can send itself a message later: a timer.
+# Here a light blinks three times after each button press,
+# without holding up anything else.
+
+output :led, to: pin(15)
+
+rt_process Light, mailbox: 4, memory: 1.kb do
+  state left = 0
+  on {:button}, every: 1.s, deadline: 1.ms do
+    left = 6
+    send Light, {:flip} after 1.ms
+  end
+  on {:flip}, deadline: 1.ms do
+    if left > 0 do
+      left = left - 1
+      act :led, left % 2
+      send Light, {:flip} after 80.ms
+    end
+  end
+end

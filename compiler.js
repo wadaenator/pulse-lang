@@ -27,7 +27,7 @@
   function parse(src) {
     const T = lex(src); let p = 0;
     const peek = () => T[p], next = () => T[p++], at = k => T[p].k === k;
-    const want = k => { if (!at(k)) { if (BANNED[T[p].v]) fail(T[p], `"${T[p].v}" ${BANNED[T[p].v]}`); fail(T[p], `expected "${k}" but found "${T[p].v}"`); } return next(); };
+    const want = k => { if (!at(k)) { if (BANNED[T[p].v]) fail(T[p], `"${T[p].v}" ${BANNED[T[p].v]}`); fail(T[p], `expected ${{ num: 'a number', id: 'a name', atom: 'a name with a colon in front, such as :touch' }[k] || `"${k}"`} but found "${T[p].v}"`); } return next(); };
     const opt = k => at(k) ? next() : null;
     // options look like   name: value
     function options(allowed) {
@@ -476,9 +476,9 @@
     for (const id of order) for (const k in handlers[id].out) if (k !== 'act' && k[0] !== 'd') { handlers[k].rate += handlers[id].rate * handlers[id].out[k]; handlers[k].internal = true; }
     for (const h of handlers) if (!h.rate) fail(h, `{:${h.m}} is never sent by another process, so it needs "every:"`);
     const longest = Math.max(...handlers.map(h => h.worst));
-    const ms = v => +(v / 1000).toFixed(4);
+    const ms = v => v >= 1000 ? `${+(v / 1000).toFixed(2)} ms` : `${+v.toFixed(v < 10 ? 1 : 0)} µs`;
     const cores = [...new Set(procs.map(P => P.core))];
-    for (const h of handlers) { const same = handlers.filter(x => x !== h && x.core === h.core); h.block = Math.max(0, ...same.map(x => x.worst)); h.quickest = h.worst + h.block + extra; if (h.quickest > h.deadline) fail(h, `{:${h.m}} can take ${ms(h.quickest)} ms (its own ${ms(h.worst)} ms plus waiting for the longest other handler${cores.length > 1 ? ' on core ' + h.core : ''}${T ? ', two dispatches and the longest interrupt on ' + T.name : ''}), but its deadline is ${h.deadline / 1000} ms`); }
+    for (const h of handlers) { const same = handlers.filter(x => x !== h && x.core === h.core); h.block = Math.max(0, ...same.map(x => x.worst)); h.quickest = h.worst + h.block + extra; if (h.quickest > h.deadline) fail(h, `{:${h.m}} can take ${ms(h.quickest)}, but its deadline is ${ms(h.deadline)}. Its own work takes at most ${ms(h.worst)}${h.block ? `; it may first have to wait ${ms(h.block)} for {:${same.reduce((a, x) => x.worst > a.worst ? x : a).m}}${cores.length > 1 ? ' on core ' + h.core : ''}` : ''}${T ? `, and the scheduler and interrupts can add ${ms(extra)}` : ''}`) }
     const loads = [0, 1].map(c => handlers.filter(h => h.core === c).reduce((a, h) => a + h.rate * h.worst / 1e6, 0) + (c === 0 ? inputs.reduce((a, I) => a + intakeOf(I) / I.every, 0) : 0)), load = Math.max(...loads);
     loads.forEach((l, c) => { if (l > 1) fail(1, cores.length > 1 ? `core ${c} could be needed ${Math.round(l * 100)}% of the time. The limit is 100%` : `this program could need ${Math.round(l * 100)}% of the chip. The limit is 100%`); });
     return { procs, handlers, init, words, load, loads, cores: cores.length, inputs, outputs, fns: procs.fns, fast: !!opt.fast, longest, usPerStep, extra, dispatchCycles: dispatch, target: T, memory: procs.reduce((a, p) => a + p.used, 0), acts: ACTS, id: (p, m) => find[p] && find[p].h[m] ? find[p].h[m].id : -1 };

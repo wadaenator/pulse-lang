@@ -1,0 +1,16 @@
+# The motor accepts 0 to 255 and nothing else.
+# The compiler wants proof that it stays there.
+# Try it: write "act :duty, power" instead.
+
+output :duty: 0..255, to: pin(4)
+
+rt_process Motor, mailbox: 4, memory: 1.kb do
+  state speed = 0
+  on {:measured, rpm: 0..6000}, every: 10.ms, deadline: 1.ms do
+    speed = rpm
+  end
+  on {:control, target: 0..6000}, every: 10.ms, deadline: 1.ms do
+    power = 128 + (target - speed) / 20
+    act :duty, max(0, min(255, power))
+  end
+end

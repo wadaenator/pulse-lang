@@ -1,0 +1,24 @@
+# Every touch must be answered within 100 µs,
+# while a slow job runs beside it.
+# Try it: change "repeat 200" to "repeat 900".
+
+output :ack, to: pin(15)
+output :sum, to: log
+
+rt_process Reflex, mailbox: 4, memory: 1.kb do
+  on {:touch, x: 0..4095}, every: 4.ms, deadline: 100.us do
+    act :ack, x
+  end
+end
+
+rt_process Slow, mailbox: 4, memory: 1.kb do
+  state total = 0
+  on {:sample, v: 0..1023}, every: 1.ms, deadline: 1.ms do
+    s = v
+    repeat 200 as i do
+      s = (s * 33 + i) % 1009
+    end
+    total = (total + s) % 100000
+    act :sum, total
+  end
+end

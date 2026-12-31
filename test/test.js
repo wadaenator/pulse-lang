@@ -41,7 +41,7 @@ console.log(`ok  the compiler refused all ${bad.length} unsafe programs`);
   const tight = src.replace('deadline: 5.ms do\n    if rate', 'deadline: 25.us do\n    if rate');
   const noIrq = { ...targets['rp2350-riscv'], interruptCycles: 0 };
   compile(tight, { target: noIrq });
-  assert.throws(() => compile(tight, { target: targets['rp2350-riscv'] }), /longest interrupt/);
+  assert.throws(() => compile(tight, { target: targets['rp2350-riscv'] }), /interrupts can add/);
   console.log('ok  chip profiles bound all 35 handlers measured on the boards; the interrupt allowance rejects a 25 us reflex deadline that passes without it');
   // dispatch cost measured on the board (2026-12-29) for 0 to 62 waiting messages; the allowance must cover each
   const disp = { 'rp2350-riscv': [903, 1040, 1288, 1784, 2280, 2714], 'rp2350-arm': [842, 985, 1265, 1825, 2385, 2875] }, waiting = [0, 8, 16, 32, 48, 62];

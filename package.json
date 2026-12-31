@@ -1,0 +1,24 @@
+{
+  "name": "pulse-lang",
+  "version": "0.1.0",
+  "description": "A small real-time language for microcontrollers: the compiler refuses programs that could miss a deadline",
+  "license": "MIT",
+  "author": "Mano Casteleijn",
+  "repository": "github:wadaenator/pulse-lang",
+  "bin": {
+    "pulse": "pulse.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test/test.js"
+  },
+  "files": [
+    "pulse.js",
+    "compiler.js",
+    "targets.js",
+    "runtime.js",
+    "pulse_*.h"
+  ]
+}

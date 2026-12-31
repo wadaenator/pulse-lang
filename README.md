@@ -10,6 +10,31 @@ This is a research prototype by Mano Casteleijn, written with Claude. Everything
 boards: a Raspberry Pi Pico 2 W (RP2350, both its RISC-V and its Arm cores), an ESP32 NodeMCU WROOM-32 and
 an ESP32-2432S028 "Cheap Yellow Display".
 
+## Start in five minutes
+
+**In your browser, nothing to install.** Open the playground, pick an example, break it and see what the compiler
+says: https://wadaenator.github.io/pulse-lang/playground/
+
+**On your computer**, with Node 18 or later:
+
+    git clone https://github.com/wadaenator/pulse-lang
+    cd pulse-lang
+    node pulse.js check playground/examples/1-reflex.pulse
+    node pulse.js check playground/examples/2-too-late.pulse     # this one is refused, and tells you why
+
+**On a Raspberry Pi Pico 2 or Pico 2 W.** Hold BOOTSEL while you plug it in, copy
+`pico_start/ready/hello_pico2.uf2` to the drive that appears, and open its serial port: it counts the seconds. An
+LED on pin 15 blinks, and a button from pin 14 to ground makes it blink fast. To run a program of your own you
+need the [Pico SDK](https://github.com/raspberrypi/pico-sdk) and CMake:
+
+    cd pico_start
+    cmake -B build -DPROGRAM=../my.pulse && cmake --build build      # then copy build/pulse_start.uf2
+
+A deadline that cannot be met stops the build, with the line and the reason.
+
+**We are looking for testers.** Write a small program that you need yourself, and open an issue about the place
+where you got stuck. That helps more than anything else.
+
 ## Pulse for C and Python programmers
 
 With C you can get everything right yourself, with Python you are finished quickly, and with Pulse you know
@@ -84,14 +109,16 @@ slow time down and edit the brain's Pulse code in the page. It needs no build st
 
     cd site && python3 -m http.server 8000    # then open http://localhost:8000
 
-Once the repository is public it can also be served with GitHub Pages (Settings, Pages, branch `main`), at
-`https://wadaenator.github.io/pulse-lang/site/`. The page uses its own copy of the compiler and simulator
+It is also served at https://wadaenator.github.io/pulse-lang/site/. The page uses its own copy of the compiler and simulator
 from the first prototype; it runs the brain without a chip profile, so the results match Experiment 1.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
+| `playground/` | The browser playground; examples are in `playground/examples/` |
+| `pulse.js` | Command line: check a program or write its C code |
+| `pico_start/` | Starter project: your program on a Pico 2, with timer, pins, analog inputs and a log over USB |
 | `brain.pulse` | The cat's brain in Pulse |
 | `compiler.js` | Parser, checker and C/JavaScript back ends |
 | `targets.js` | Chip profiles: measured cost per step, dispatch and interrupt allowances |

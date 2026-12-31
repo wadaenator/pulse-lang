@@ -1,0 +1,24 @@
+# Below, let messages arrive 5 times faster than promised:
+# work that would be too late is skipped. At 25 times,
+# the oldest samples are dropped too. Touches still work.
+
+output :ack, to: pin(15)
+output :out, to: log
+
+rt_process Reflex, mailbox: 4, memory: 1.kb do
+  on {:touch, x: 0..4095}, every: 4.ms, deadline: 100.us do
+    act :ack, x
+  end
+end
+
+rt_process Worker, core: 1, mailbox: 32, memory: 2.kb do
+  on {:sample, v: 0..1048572}, every: 500.us, deadline: 2.ms do
+    s = v
+    repeat 1000 as i do
+      s = (s * 33 + s / 32 + i) % 1048573
+    end
+    act :out, s
+  after_deadline
+    skip
+  end
+end
