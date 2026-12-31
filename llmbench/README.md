@@ -32,3 +32,10 @@ On the board every C and Pulse program met every rule in the storm on both instr
 ### Storm follow-up: MicroPython fed by C
 
 `board4/cmod/stormgen` is a small MicroPython C module that generates and times the storm, so MicroPython pays one call per message; build with `USER_C_MODULES=board4/cmod/micropython.cmake` and `board4/mp_storm.py` as main. An empty program (`board4/storm_empty_program.py`) gives the baseline. Result (`results/mp_storm_cfeed_arm.txt`): most of the round-4 collapse was the Python replay; fed by C, MicroPython keeps up to about 5,000 messages per second, then shows ~12 ms pauses and late touches even with an empty program.
+
+### Last board runs
+
+- **Round 3 again** (`results/llm_bench_r3_again_{arm,riscv}.txt`): the same programs with the current compiler and early release. The D1 checksum in Pulse went from 398–609 to 307–343 µs on Arm (C 278–298) and from 405–623 to 315–365 µs on RISC-V (C 341–344). Short messages hardly gained.
+- **Haiku's C for E2–E4** (`results/llm_bench_r4c_arm_haikuC_*.txt`): in images of their own, because their static queues do not fit beside the other programs. All passed; Arm only.
+- **Repeat of the r4c C and Pulse run** (`results/llm_bench_r4c_arm_repeat.txt`): averages per program within 0.4% (E1, E3, E4) and 3% (E2) of the first run.
+- **Python** (`results/mp_r4c_arm.txt`, `results/mp_best_arm.txt`): the models' and the tuned programs pass E1 and E3 and miss the 100 µs limit in E2. Their storm runs use the Python replay, which itself falls behind, so they do not measure the programs fairly; see the storm follow-up above.
