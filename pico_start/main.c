@@ -1,5 +1,6 @@
 /* Runs one Pulse program on a Pico 2: reads its inputs, runs the scheduler, drives its outputs.
    Inputs: timer, pin(0..28), adc(26..28). Outputs: pin(0..28), and log: one line on USB serial per act.
+   With extern, C code of your own runs on core 0 (see cat.c): build with -DPROGRAM=cat.pulse -DWITH=cat.c.
    A program on one core runs on core 1, so that USB and printing on core 0 never get in its way. A program that
    uses both cores shares core 0 with USB and printing: there, keep the log short, it is not in the compiler's sums. */
 #include <stdio.h>
@@ -24,6 +25,11 @@ static void out(int act, int32_t v);
 #ifndef N_INPUT
 #error "This program has no input lines, so nothing would ever happen. Add one, such as: input {:tick}, from: timer, every: 100.ms"
 #endif
+#if defined(PULSE_HAS_EXTERN) && !defined(WITH_C)
+#error "This program uses extern: name the C file beside it, such as -DWITH=cat.c"
+#endif
+__attribute__((weak)) void setup(void) { }
+__attribute__((weak)) void loop(void) { }
 #if N_CORES == 2
 #include "pulse_sched_mc.h"
 #define GIVE(h, a, t) put_from(0, (h), (a), (t))
@@ -40,6 +46,9 @@ static struct { int act; int32_t v; } ring[2][LOGN]; static volatile uint32_t lw
 static void out(int act, int32_t v) {
   const PulseOutput *O = &pulse_outputs[act];
   if (O->dev == PIO_PIN) { gpio_put(O->n, O->active_low ? !v : !!v); return; }
+#ifdef PULSE_HAS_EXTERN
+  if (O->dev == PIO_EXTERN) { ext_push(act, v); return; }
+#endif
   if (O->dev != PIO_LOG) return;
   uint c = get_core_num(), w = lw[c]; if (w - lr[c] >= LOGN) { lost[c]++; return; }
   ring[c][w % LOGN].act = act; ring[c][w % LOGN].v = v; __dmb(); lw[c] = w + 1;
@@ -61,6 +70,9 @@ static void init_devices(void) {
 /* Read each input at its own interval: at most one message per input per interval. A pin only reports changes. */
 static void read_inputs(int64_t now) {
   for (int i = 0; i < N_INPUT; i++) { const PulseInput *I = &pulse_inputs[i]; if (now < due[i]) continue;
+#ifdef PULSE_HAS_EXTERN
+    if (I->dev == PIO_EXTERN) { i32 e[4]; if (ext_take(i, e)) { due[i] = now + I->period_us; GIVE(I->handler, e, now); } continue; }   /* at once, but never closer together than every: */
+#endif
     due[i] += I->period_us; if (due[i] <= now) due[i] = now + I->period_us;
     i32 a[4] = { 0, 0, 0, 0 }; bool give = I->dev == PIO_TIMER;
     if (I->dev == PIO_PIN) { int l = gpio_get(I->n); if (I->active_low) l = !l; give = l != seen[i]; seen[i] = l; a[0] = l; }
@@ -73,12 +85,17 @@ static void second(void) { for (;;) advance_core(1, PULSE_NOW()); }
 #endif
 
 int main(void) {
-  stdio_init_all(); lk = spin_lock_init(spin_lock_claim_unused(true)); sched_reset(); init_devices(); sleep_ms(2000);
+  stdio_init_all(); lk = spin_lock_init(spin_lock_claim_unused(true)); sched_reset(); init_devices(); setup(); sleep_ms(2000);
   printf("Pulse is running\n");
 #if N_CORES == 2
   (void)program; multicore_launch_core1(second); for (int i = 0; i < N_INPUT; i++) due[i] = PULSE_NOW();
   for (;;) { read_inputs(PULSE_NOW()); STEP0(); print_one(); }
 #else
-  (void)hal_lock; (void)hal_unlock; multicore_launch_core1(program); for (;;) print_one();
+  (void)hal_lock; (void)hal_unlock; multicore_launch_core1(program);
+  for (;;) { print_one();
+#ifdef PULSE_HAS_EXTERN
+    ext_deliver();
+#endif
+    loop(); }
 #endif
 }

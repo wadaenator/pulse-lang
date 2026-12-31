@@ -91,6 +91,29 @@ The idea comes from verified languages such as [Rattle](https://github.com/anthr
 not: Rattle's proofs are machine-checked down to the executable, while Pulse relies on its own compiler being
 right, which is tested with random programs (`test/contract.js`, `test/range.js`).
 
+## C code beside Pulse
+
+Pulse has no screens, sound, USB or radio, and will not get them: their timing varies, and every program would pay
+for that. Instead a program can pass values to C code of your own, and take messages from it:
+
+    input {:key, code: 0..255}, from: extern, every: 20.ms
+    output :place: 0..30, to: extern
+
+Pulse then runs on core 1 and your C on core 0. The compiler writes a header with one function to call per input
+(`pulse_give_key(code)`) and one to write per output (`void pulse_out_place(int32_t value)`); your code also has the
+usual `setup()` and `loop()`. `pico_start/cat.pulse` and `cat.c` are a complete example, a cat in your serial terminal:
+
+    cd pico_start
+    cmake -B build -DPROGRAM=cat.pulse -DWITH=cat.c && cmake --build build
+
+- **Neither side waits for the other.** If your C is slow, the newest 31 values are kept and the older ones counted
+  as lost. If it sends too fast, a message waits (8 at most), and Pulse takes one per `every:`.
+- **Ranges hold in both directions.** An output with a range is proven to stay in it; a message value outside its
+  range is moved to the nearest end.
+- **A deadline ends at the hand-over.** What your C does with a value, and when, is not checked.
+- Such a program cannot use `core: 1`, and the Pico starter is the only board file that supports it so far. Heavy
+  memory traffic from your C, such as a video signal, can slow Pulse down a little; that has not been measured.
+
 ## Main results
 
 | | |

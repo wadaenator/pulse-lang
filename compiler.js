@@ -164,9 +164,13 @@
     const declared = [...src.matchAll(/^\s*output\s+:([a-z_]\w*)/gm)].map(m => m[1]);
     ACTS = opt.acts || (declared.length ? declared : CAT_ACTS);
     const T = opt.target, procs = parse(src), inputs = procs.inputs, outputs = procs.outputs;
-    const IN_DEV = ['timer', 'pin', 'adc', 'touch'], OUT_DEV = ['pin', 'screen', 'speaker', 'log'];
+    const IN_DEV = ['timer', 'pin', 'adc', 'touch', 'extern'], OUT_DEV = ['pin', 'screen', 'speaker', 'log', 'extern'];
     for (const I of inputs) { if (!IN_DEV.includes(I.dev)) fail(I, `unknown input device "${I.dev}". Known: ${IN_DEV.join(', ')}`); if ((I.dev === 'pin' || I.dev === 'adc') && I.n == null) fail(I, `${I.dev} needs a number, such as ${I.dev}(${I.dev === 'pin' ? 0 : 34})`); }
     for (const O of outputs) { if (!OUT_DEV.includes(O.dev)) fail(O, `unknown output device "${O.dev}". Known: ${OUT_DEV.join(', ')}`); if ((O.dev === 'pin' || O.dev === 'speaker') && O.n == null) fail(O, `${O.dev} needs a number, such as ${O.dev}(${O.dev === 'pin' ? 4 : 26})`); }
+    // extern: messages from and values to C code of the user, which runs on the other core so that it cannot hold up a handler
+    for (const D of [...inputs, ...outputs]) if (D.dev === 'extern') { if (D.n != null) fail(D, 'extern takes no number');
+      const P = procs.find(P => P.core === 1); if (P) fail(P, `a program with extern leaves the other core to your C code, so ${P.name} cannot use core: 1`); }
+    for (const I of inputs) if (inputs.filter(x => x.m === I.m).length > 1) fail(I, `the input {:${I.m}} is declared twice`);
     for (const O of outputs) if (outputs.filter(x => x.name === O.name).length > 1) fail(O, `the output :${O.name} is declared twice`);
     // An input is read by the board at its every: interval and gives at most one message per interval, so the
     // rate the compiler checks is guaranteed on the hardware too. Its handler takes that rate.
@@ -227,7 +231,7 @@
       const memo = new Map(), upTo = h => { let k = 1; while (k - 1 < h) k *= 2; return k - 1; };
       let changed = false, wide = false, dry = false, broken = [];   // broken: requires that a call may not meet
       const sure = r => r[0] > 0 || r[1] < 0, never = r => r[0] === 0 && r[1] === 0;
-      const grow = (o, k, r) => { const n = join(o[k], r); if (!same(n, o[k])) { o[k] = wide ? FULL : n; changed = true; } };
+      const grow = (o, k, r, most) => { const n = join(o[k], r); if (!same(n, o[k])) { o[k] = wide ? most || FULL : n; changed = true; } };   // most: a declared range, which every store already keeps
       const bin = (op, a, b) => {
         const k = b[0] === b[1] ? b[0] : null;
         switch (op) {
@@ -288,7 +292,7 @@
       function walkAll(P, list, env) {
         for (const s of list) switch (s.t) {
           case 'set': { const r = R(P, s.e, env), g = !env.has(s.n) && P.sym[s.n]; if (s.i) R(P, s.i, env);
-            if (g && g.k === 'state') { s.er = join(s.er, r); grow(g, 'got', g.range ? [Math.min(Math.max(r[0], g.range[0]), g.range[1]), Math.max(Math.min(r[1], g.range[1]), g.range[0])] : r); } else env.set(s.n, r); break; }
+            if (g && g.k === 'state') { s.er = join(s.er, r); grow(g, 'got', g.range ? [Math.min(Math.max(r[0], g.range[0]), g.range[1]), Math.max(Math.min(r[1], g.range[1]), g.range[0])] : r, g.range); } else env.set(s.n, r); break; }
           case 'if': { R(P, s.c, env); const a = new Map(env), b = new Map(env); narrow(P, s.c, a, true); narrow(P, s.c, b, false); walkAll(P, s.a, a); walkAll(P, s.b, b); into(env, merge(a, b)); break; }
           case 'repeat': { let cur = new Map(env);
             for (let k = 0; ; k++) { const e = new Map(cur); e.set(s.i, [0, Math.max(0, s.n - 1)]); walkAll(P, s.b, e); const m = merge(cur, e); let stable = true; for (const [n, v] of m) if (!same(v, cur.get(n) || [0, 0])) { stable = false; if (k >= 3) m.set(n, FULL); } if (stable) { into(env, m); break; } cur = m; }
@@ -496,13 +500,22 @@
     for (const F of prog.fns || []) c += '\n' + F.c;
     for (const h of prog.handlers) { c += fn(h, on1(h, h.bodyC)); if (h.lateC != null) c += fn(h, on1(h, h.lateC), true); }
     if (prog.inputs.length || prog.outputs.length) {
-      const DEV = { timer: 'PIO_TIMER', pin: 'PIO_PIN', adc: 'PIO_ADC', touch: 'PIO_TOUCH', screen: 'PIO_SCREEN', speaker: 'PIO_SPEAKER', log: 'PIO_LOG' };
+      const DEV = { timer: 'PIO_TIMER', pin: 'PIO_PIN', adc: 'PIO_ADC', touch: 'PIO_TOUCH', screen: 'PIO_SCREEN', speaker: 'PIO_SPEAKER', log: 'PIO_LOG', extern: 'PIO_EXTERN' };
       c += `\n/* devices: inputs give messages at most once per period; outputs take the value of an act */\n#include "pulse_io.h"\n#define N_INPUT ${prog.inputs.length}\nstatic const PulseInput pulse_inputs[${Math.max(1, prog.inputs.length)}] = {${prog.inputs.map(I => `{${prog.handlers.find(h => h.m === I.m).id}, ${DEV[I.dev]}, ${I.n == null ? -1 : I.n}, ${I.every}, ${I.low ? 1 : 0}, "${I.m}"}`).join(', ') || '{0}'}};\n`;
       c += `#define N_OUTPUT ${prog.acts.length}\nstatic const PulseOutput pulse_outputs[${prog.acts.length}] = {${prog.acts.map(a => { const O = prog.outputs.find(o => o.name === a); return O ? `{${DEV[O.dev]}, ${O.n == null ? -1 : O.n}, ${O.low ? 1 : 0}, "${a}"}` : `{PIO_NONE, -1, 0, "${a}"}`; }).join(', ')}};\n`;
     }
+    if (usesExtern(prog)) c += `\n#define PULSE_HAS_EXTERN\n#include "pulse_extern.h"\n${extOut(prog).map(a => `void pulse_out_${a.name}(int32_t value);`).join('\n')}\nstatic void pulse_extern_call(int act, int32_t v) {\n  switch (act) {\n${extOut(prog).map(a => `    case ${a.id}: pulse_out_${a.name}(v); break;`).join('\n')}\n    default: (void)v; break;\n  }\n}\n`;
     c += `\nconst int box_size[N_PROC] = {${box.join(', ')}};\nconst Handler table[N_HANDLER] = {\n${prog.handlers.map(h => `  {h${h.id}, ${h.lateC != null ? `h${h.id}_late` : '0'}, ${h.pid}, ${h.deadline}, ${h.stepsBody}, "${h.proc}:${h.m}", ${h.core}},`).join('\n')}\n};\n`;
     return c;
   }
-  const api = { compile, toC, PulseError, ACTS: CAT_ACTS };
+  const usesExtern = prog => [...prog.inputs, ...prog.outputs].some(d => d.dev === 'extern');
+  const extOut = prog => prog.acts.map((name, id) => ({ name, id })).filter(a => prog.outputs.some(o => o.name === a.name && o.dev === 'extern'));
+  // The header for the C code beside a program with extern: what it can call and what it has to write.
+  function toH(prog) {
+    const outs = extOut(prog).map(a => { const r = prog.outputs.find(o => o.name === a.name).range; return `void pulse_out_${a.name}(int32_t value);${r ? `   /* ${r[0]}..${r[1]} */` : ''}`; });
+    const ins = prog.inputs.map((I, id) => ({ I, id })).filter(x => x.I.dev === 'extern').map(({ I, id }) => `/* at most one per ${I.every / 1000} ms is taken; false when ${8} are waiting */\nstatic inline bool pulse_give_${I.m}(${I.fields.map(f => 'int32_t v_' + f).join(', ') || 'void'}) { return pulse_give(${[id, ...[0, 1, 2, 3].map(k => I.fields[k] ? 'v_' + I.fields[k] : '0')].join(', ')}); }`);
+    return `/* Generated by the Pulse compiler. Do not edit. Include this in the C code beside your Pulse program.\n   That code runs on core 0 and Pulse on core 1, so it may be slow without making Pulse late. */\n#ifndef PULSE_PROGRAM_H\n#define PULSE_PROGRAM_H\n#include <stdbool.h>\n#include <stdint.h>\n\n/* You write these. setup and loop may be left out. */\nvoid setup(void);   /* once, before Pulse starts */\nvoid loop(void);    /* again and again */\n${outs.join('\n')}\n\n/* You call these, from setup or loop. */\nbool pulse_give(int input, int32_t a, int32_t b, int32_t c, int32_t d);\nuint32_t pulse_out_lost(void);   /* values dropped because this code was too slow */\n${ins.join('\n')}\n#endif\n`;
+  }
+  const api = { compile, toC, toH, usesExtern, PulseError, ACTS: CAT_ACTS };
   if (typeof module !== 'undefined') module.exports = api; else root.Pulse = api;
 })(this);

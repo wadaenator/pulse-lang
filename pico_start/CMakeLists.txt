@@ -1,5 +1,6 @@
 # Puts a Pulse program on a Raspberry Pi Pico 2. From this folder, with PICO_SDK_PATH set:
 #   cmake -B build -DPROGRAM=../my.pulse && cmake --build build     then copy build/pulse_start.uf2 to the board
+# With C code of your own beside it (extern): add -DWITH=my.c
 # RISC-V cores: add -DPICO_PLATFORM=rp2350-riscv    A Pico 2 W: add -DPICO_BOARD=pico2_w
 cmake_minimum_required(VERSION 3.13)
 set(PICO_BOARD pico2 CACHE STRING "")
@@ -20,6 +21,13 @@ add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/program.gen.c
   DEPENDS ${PROGRAM_ABS} ${CMAKE_CURRENT_LIST_DIR}/../compiler.js ${CMAKE_CURRENT_LIST_DIR}/../targets.js VERBATIM)
 add_custom_target(program DEPENDS ${CMAKE_BINARY_DIR}/program.gen.c)
 add_executable(pulse_start main.c)
+set(WITH "" CACHE STRING "Your C file, for a program that uses extern")
+if(WITH)
+  get_filename_component(WITH_ABS ${WITH} ABSOLUTE BASE_DIR ${CMAKE_SOURCE_DIR})
+  target_sources(pulse_start PRIVATE ${WITH_ABS})
+  set_source_files_properties(${WITH_ABS} PROPERTIES OBJECT_DEPENDS ${CMAKE_BINARY_DIR}/program.gen.c)
+  target_compile_definitions(pulse_start PRIVATE WITH_C)
+endif()
 add_dependencies(pulse_start program)
 target_include_directories(pulse_start PRIVATE ${CMAKE_BINARY_DIR} ${CMAKE_CURRENT_LIST_DIR}/..)
 target_compile_options(pulse_start PRIVATE -O2 -Wall)

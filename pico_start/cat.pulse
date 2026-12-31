@@ -1,0 +1,41 @@
+# Pulse beside C: this decides, cat.c reads the keyboard and draws. Build it with -DPROGRAM=cat.pulse -DWITH=cat.c
+# Pulse runs on core 1 and the C code on core 0, so slow drawing cannot make an answer late.
+
+input {:key, code: 0..255}, from: extern, every: 20.ms
+input {:tick}, from: timer, every: 10.ms
+
+output :place: 0..30, to: extern
+output :gap, to: extern
+
+rt_process Cat, mailbox: 8, memory: 1.kb do
+  state x: 0..30 = 15
+
+  # a and d walk, w jumps to the middle
+  on {:key, code}, deadline: 1.ms do
+    if code == 97 do
+      x = max(x - 1, 0)
+    end
+    if code == 100 do
+      x = min(x + 1, 30)
+    end
+    if code == 119 do
+      x = 15
+    end
+    act :place, x
+  end
+end
+
+# A watchman: it should run every 10 ms, whatever the C code does. It reports the longest wait it has seen.
+rt_process Watch, mailbox: 4, memory: 1.kb do
+  state last = 0
+  state worst = 0
+
+  on {:tick}, deadline: 5.ms do
+    wait = now - last
+    if last > 0 and wait > worst do
+      worst = wait
+      act :gap, worst
+    end
+    last = now
+  end
+end
