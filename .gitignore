@@ -18,3 +18,4 @@ ext_mc
 ext_test_*
 build/
 node_modules/
+!pico_start/ready/*.uf2
