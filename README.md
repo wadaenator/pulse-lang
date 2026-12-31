@@ -6,8 +6,8 @@ refuses any program whose timing it cannot bound: unbounded loops, circular mess
 load, or a deadline it cannot prove. It emits plain C for microcontrollers. The demo is a survival cat whose
 brain dodges hawks, snakes, dogs and falling flower pots, and hunts mice.
 
-This is a research prototype by Mano Casteleijn, written with Claude. Everything here was measured on real
-boards: a Raspberry Pi Pico 2 W (RP2350, both its RISC-V and its Arm cores), an ESP32 NodeMCU WROOM-32 and
+This is a research prototype by Mano Casteleijn, written with Claude. The timing and energy figures were
+measured on real boards: a Raspberry Pi Pico 2 W (RP2350, both its RISC-V and its Arm cores), an ESP32 NodeMCU WROOM-32 and
 an ESP32-2432S028 "Cheap Yellow Display".
 
 ## Start in five minutes
@@ -23,7 +23,7 @@ says: https://wadaenator.github.io/pulse-lang/playground/
     node pulse.js check playground/examples/2-too-late.pulse     # this one is refused, and tells you why
 
 **On a Raspberry Pi Pico 2 or Pico 2 W.** Hold BOOTSEL while you plug it in, copy
-`pico_start/ready/hello_pico2.uf2` to the drive that appears, and open its serial port: it counts the seconds. An
+[`hello_pico2.uf2`](https://github.com/wadaenator/pulse-lang/raw/main/pico_start/ready/hello_pico2.uf2) to the drive that appears, and open its serial port: it counts the seconds. An
 LED on pin 15 blinks, and a button from pin 14 to ground makes it blink fast. To run a program of your own you
 need the [Pico SDK](https://github.com/raspberrypi/pico-sdk) and CMake:
 
