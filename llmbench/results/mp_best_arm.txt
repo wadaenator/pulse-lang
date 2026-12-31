@@ -1,0 +1,14 @@
+=== LLM BENCH ROUND 4 (two cores, MicroPython Arm, 150 MHz): 12 runs, printout 2 ===
+R python best E1 run1 OK 80/80 worst_us=9078 mean_us=8632 late=0 handle_worst_us=9105
+R python best E1 run2 OK 80/80 worst_us=9089 mean_us=8650 late=0 handle_worst_us=9125
+R python best E1 run3 OK 80/80 worst_us=8884 mean_us=8645 late=0 handle_worst_us=8918
+R python best E2 run1 FAIL 1188/1188 torn=0 stale=0 worst_answer_us=239 late=594 badpairs=0 handle_worst_us=264
+R python best E2 run2 FAIL 1188/1188 torn=0 stale=0 worst_answer_us=286 late=594 badpairs=0 handle_worst_us=306
+R python best E2 run3 FAIL 1188/1188 torn=0 stale=0 worst_answer_us=205 late=594 badpairs=0 handle_worst_us=229
+R python best E3 run1 OK 3840/3840 worst_us=3339 mean_us=1490 late=0 handle_worst_us=119
+R python best E3 run2 OK 3840/3840 worst_us=3501 mean_us=1491 late=0 handle_worst_us=149
+R python best E3 run3 OK 3840/3840 worst_us=3539 mean_us=1492 late=0 handle_worst_us=96
+R python best E4 run1 FAIL 1342/16371 ontime_per_step=387,932,23,0,0,0 late_outs=11313 wrong=0 worst_ack_us=2369567 late_acks=364 handle_worst_us=26903
+R python best E4 run2 FAIL 1326/16371 ontime_per_step=388,921,17,0,0,0 late_outs=11331 wrong=0 worst_ack_us=2345236 late_acks=366 handle_worst_us=27890
+R python best E4 run3 FAIL 1330/16371 ontime_per_step=387,921,22,0,0,0 late_outs=11328 wrong=0 worst_ack_us=2344433 late_acks=367 handle_worst_us=27971
+=== end ===
