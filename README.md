@@ -31,6 +31,11 @@ messages. Each handler states how often its message comes and how soon it must b
   recursion. Memory use is fixed at compile time.
 - **Plain code can still be fast.** Pulse compiles to C. Given a range such as `0..4095`, the compiler replaces
   costly divisions itself.
+- **Short to read, and learnable by language models from a short guide.** In the latest benchmark round the
+  models' Pulse programs were 38% shorter than their C and had about as many lines as their Python. With only a
+  guide of about 1,000 words, all 12 Pulse programs passed, as in C and Python, though with more test runs
+  (18 against 13). The compiler says what is wrong before anything runs. How easily people read Pulse has not
+  been tested.
 
 What you give up: whole numbers only, fixed loop limits and almost no libraries, so networking, text and
 floating point stay in C or Python. The time bounds rest on costs measured per chip: a strong check, not a
