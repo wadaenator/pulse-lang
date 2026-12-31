@@ -67,7 +67,7 @@ int main(void) {
   for (int k = 0; k < 3; k++) { printf("round 3 bench: %d programs, about %d s; starting in %d s\n", N_PROGS, N_PROGS * 4, 3 - k); sleep_ms(1000); }
   for (int i = 0; i < N_PROGS; i++) { printf("program %d of %d: %s %s %s ... ", i + 1, N_PROGS, PROGS[i].lang, PROGS[i].model, PROGS[i].task); run(i); printf("%d/%d actions\n", res[i].got, res[i].want); }
   for (int pass = 1;; pass++) {
-    printf("=== LLM BENCH ROUND 3 (two cores, %s, 150 MHz, C and Pulse): %d programs, printout %d ===\n", ARCH_NAME, N_PROGS, pass);
+    printf("=== LLM BENCH ROUND 3 AGAIN, EARLY RELEASE (two cores, %s, 150 MHz, C and Pulse): %d programs, printout %d ===\n", ARCH_NAME, N_PROGS, pass);
     printf("lang model task acts/wanted values worst_us_by_action mean_us_by_action late_by_action\n");
     for (int i = 0; i < N_PROGS; i++) { const Prog *P = &PROGS[i]; Res *R = &res[i];
       printf("R %s %s %s %d/%d %s", P->lang, P->model, P->task, R->got, R->want, R->ok ? "OK" : "WRONG");

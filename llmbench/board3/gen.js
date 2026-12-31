@@ -2,9 +2,9 @@
 // C: handle() on core 0 at the recorded times, core1_main() on core 1. Pulse: one scheduler per core (pulse_sched_mc.h).
 // Each act is timed against the message that caused it; values and order are checked against the reference.
 const fs = require('fs'), path = require('path');
-const PULSE = path.join(__dirname, '..', '..'), { compile, toC } = require(PULSE + '/compiler.js'), targets = require(PULSE + '/targets.js');
+const PULSE = path.join(__dirname, '..', '..', 'pulse'), { compile, toC } = require(PULSE + '/compiler.js'), targets = require(PULSE + '/targets.js');
 const { ALL, trace, expected } = require('../harness/tasks');
-const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'gen'), T = ALL.filter(t => t.mc);
+const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'gen'), T = ALL.filter(t => t.mc && !t.r4);
 fs.mkdirSync(OUT + '/c', { recursive: true }); fs.mkdirSync(OUT + '/mp', { recursive: true });
 const sols = [];
 for (const t of T) for (const [lang, ext] of [['pulse', 'pulse'], ['c', 'c'], ['python', 'py']]) sols.push({ model: 'reference', lang, task: t.id, src: fs.readFileSync(`${ROOT}/golden/${t.id}.${ext}`, 'utf8') });
@@ -35,7 +35,7 @@ for (const s of sols.filter(s => s.lang !== 'python')) {
     const prog = compile(s.src, { target: targets['rp2350-arm'], acts: t.acts });
     const hid = t.msgs.map(m => prog.handlers.find(h => h.m === m.name).id);
     let c = toC(prog, s.src).replace(/#define N_CORES 1/, '#define N_CORES 2');
-    fs.writeFileSync(`${OUT}/c/${n}.c`, `#include <stdint.h>\nvoid act(int action, int32_t value);\nvoid bench_lock(void); void bench_unlock(void);\n#define PULSE_ACT(t, a, v) act((a), (v))\n#define PULSE_BEGIN() do { } while (0)\n#define PULSE_END(h) do { } while (0)\n#define PULSE_LOCK() bench_lock()\n#define PULSE_UNLOCK() bench_unlock()\n#define table table_${n}\n#define box_size box_size_${n}\n${c}\n#include "pulse_sched_mc.h"\nstatic const int HID[] = {${hid.join(',')}};\nvoid ${n}_reset(void) { sched_reset(); }\nvoid ${n}_post(int msg, const int32_t *a3, int64_t t) { i32 a[4] = { a3[0], a3[1], a3[2], 0 }; put_from(0, HID[msg], a, t); }\nvoid ${n}_adv(int core, int64_t T) { advance_core(core, T); }\n`);
+    fs.writeFileSync(`${OUT}/c/${n}.c`, `#include <stdint.h>\nvoid act(int action, int32_t value);\nvoid bench_lock(void); void bench_unlock(void);\n#define PULSE_ACT(t, a, v) act((a), (v))\n#define PULSE_BEGIN() do { } while (0)\n#define PULSE_END(h) do { } while (0)\n${process.env.PLANNED ? '' : 'uint32_t bench_time_us(void);\n#define PULSE_NOW() ((int64_t)bench_time_us())\n'}#define PULSE_LOCK() bench_lock()\n#define PULSE_UNLOCK() bench_unlock()\n#define table table_${n}\n#define box_size box_size_${n}\n${c}\n#include "pulse_sched_mc.h"\nstatic const int HID[] = {${hid.join(',')}};\nvoid ${n}_reset(void) { sched_reset(); }\nvoid ${n}_post(int msg, const int32_t *a3, int64_t t) { i32 a[4] = { a3[0], a3[1], a3[2], 0 }; put_from(0, HID[msg], a, t); }\nvoid ${n}_adv(int core, int64_t T) { advance_core(core, T); }\n`);
     entries.push({ n, s, kind: 'pulse' });
   }
 }
