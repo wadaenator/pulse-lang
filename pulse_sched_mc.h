@@ -14,7 +14,8 @@ typedef struct {
   Msg pool[POOL]; int16_t nxt[POOL], head[N_HANDLER], tail[N_HANDLER], free_h;
   int n_q; uint32_t seq; int64_t clk, job_end; int busy; long late_n, drop_n;
   struct { int h; int64_t t; i32 a[4]; } inbox[INBOX]; volatile int in_w, in_r; long in_lost;
-  struct { int act, h; i32 a[4]; } out[MAX_OUT]; int n_out;
+  struct { int act, h; i32 a[4]; int32_t d; } out[MAX_OUT]; int n_out;
+  int64_t tm_due[N_HANDLER]; i32 tm_a[N_HANDLER][4]; uint8_t tm_on[N_HANDLER];   /* timers of this core's handlers */
 } Core;
 static Core core_s[2]; static int count[N_PROC]; static int inited;
 static void sched_reset(void) {
@@ -69,9 +70,15 @@ static void advance_core(int me, int64_t T) {
       if (C->job_end > T) return;
       C->busy = 0; C->clk = C->job_end;
       int n = C->n_out; C->n_out = 0;
-      for (int i = 0; i < n; i++) if (C->out[i].act >= 0) { PULSE_ACT(C->clk, C->out[i].act, C->out[i].a[0]); } else put_from(me, C->out[i].h, C->out[i].a, C->clk);
+      for (int i = 0; i < n; i++) if (C->out[i].act >= 0) { PULSE_ACT(C->clk, C->out[i].act, C->out[i].a[0]); }
+        else if (C->out[i].act == -2) { Core *D = &core_s[table[C->out[i].h].core]; int h = C->out[i].h; PULSE_LOCK(); D->tm_due[h] = C->clk + C->out[i].d; memcpy(D->tm_a[h], C->out[i].a, 16); D->tm_on[h] = 1; PULSE_UNLOCK(); }
+        else put_from(me, C->out[i].h, C->out[i].a, C->clk);
       drain(me);
     }
+    { int b = -1; PULSE_LOCK(); for (int h = 0; h < N_HANDLER; h++) if (C->tm_on[h] && C->tm_due[h] <= T && (b < 0 || C->tm_due[h] < C->tm_due[b])) b = h;
+      if (b >= 0 && C->n_q && C->tm_due[b] > C->clk) b = -1;
+      i32 a[4]; int64_t due = 0; if (b >= 0) { C->tm_on[b] = 0; memcpy(a, C->tm_a[b], 16); due = C->tm_due[b]; } PULSE_UNLOCK();
+      if (b >= 0) { if (!C->n_q && C->clk < due) C->clk = due; put_local(C, b, a, due); continue; } }
     if (!C->n_q) { if (C->clk < T) C->clk = T; return; }
     if (C->clk >= T) return;
     /* Running for real, T is the time now. A core that has fallen behind (more work than its declared rates allow)
@@ -89,6 +96,14 @@ static void advance_core(int me, int64_t T) {
     else { NOW1 = (i32)(C->clk / 1000); S1 = 5; n_out1 = 0; PULSE_PRE(); (late && H->late ? H->late : H->run)(m.a); PULSE_POST();
       memcpy(C->out, outbox1, sizeof(outbox1[0]) * n_out1); C->n_out = n_out1; steps = S1; }
     PULSE_END(m.h);
-    C->job_end = C->clk + (int64_t)steps * US_PER_STEP; C->busy = 1;
+    /* By default a job ends at its planned time, steps x US_PER_STEP, even if the chip was done sooner: outputs then
+       come at the same moment on every chip, but a core cannot do more work than the plan allows. With PULSE_NOW()
+       defined (the time now, on the same clock as T) a job ends when it is really done. */
+#ifdef PULSE_NOW
+    (void)steps; C->job_end = PULSE_NOW();
+#else
+    C->job_end = C->clk + (int64_t)steps * US_PER_STEP;
+#endif
+    C->busy = 1;
   }
 }

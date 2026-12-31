@@ -1,0 +1,66 @@
+# Test program for the language extension: bit operations, fns and delayed sends.
+
+fn mix(s, j) do
+  m = (s * 33 + (s >> 5) + j) % 1048573
+  if m < 0 do
+    m = m + 1048573
+  end
+  return m
+end
+
+fn parity(x) do
+  p = 0
+  repeat 16 as i do
+    p = p ^ ((x >> i) & 1)
+  end
+  return p
+end
+
+fn both(a, b) do
+  return mix(a, b) ^ (parity(a) << 3)
+end
+
+output :done, to: log
+output :bits, to: log
+output :flag, to: log
+output :beat, to: log
+
+rt_process Work, mailbox: 4, memory: 1.kb do
+  state acc = 7
+  state left = 0
+  # a job of 40 blocks, done 8 per run, one run every 2 ms
+  on {:job, n}, every: 50.ms, deadline: 8.ms do
+    left = 40
+    send Work, {:chunk} after 10.ms
+  end
+  on {:chunk}, deadline: 8.ms do
+    repeat 8 as k do
+      if left > 0 do
+        acc = mix(acc, k)
+        left = left - 1
+      end
+    end
+    if left > 0 do
+      send Work, {:chunk} after 10.ms
+    else
+      act :done, acc
+    end
+  end
+  on {:bits, x}, every: 10.ms, deadline: 8.ms do
+    act :bits, (x & 255) | ((x ^ acc) << 8)
+    act :flag, both(x, acc) + parity(x >> 3) - (x >> 31)
+  end
+end
+
+rt_process Watch, mailbox: 2, memory: 200.bytes do
+  state beats = 0
+  # an internal heartbeat: started once, then keeps itself going
+  on {:start}, every: 1.s, deadline: 8.ms do
+    send Watch, {:beat} after 10.ms
+  end
+  on {:beat}, deadline: 8.ms do
+    beats = beats + 1
+    act :beat, beats
+    send Watch, {:beat} after 10.ms
+  end
+end

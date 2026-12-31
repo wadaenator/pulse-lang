@@ -13,3 +13,6 @@ sdkconfig
 sdkconfig.old
 managed_components/
 *.ppm
+ext_bits
+ext_mc
+ext_test_*

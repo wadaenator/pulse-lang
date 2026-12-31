@@ -66,3 +66,5 @@ console.log(`ok  the compiler refused all ${bad.length} unsafe programs`);
     assert(lo.steps * T[k].cyclesPerStep >= m[k][0] && pa.steps * T[k].cyclesPerStep >= m[k][1], k); }
   console.log('ok  dual-core profiles cover the core-1 measurements on both chips');
 }
+require('./ext');
+require('./range');

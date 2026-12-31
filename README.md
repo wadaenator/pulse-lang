@@ -10,6 +10,33 @@ This is a research prototype by Mano Casteleijn, written with Claude. Everything
 boards: a Raspberry Pi Pico 2 W (RP2350, both its RISC-V and its Arm cores), an ESP32 NodeMCU WROOM-32 and
 an ESP32-2432S028 "Cheap Yellow Display".
 
+## Pulse for C and Python programmers
+
+With C you can get everything right yourself, with Python you are finished quickly, and with Pulse you know
+before flashing whether the program responds in time. A program is a set of processes that send each other
+messages. Each handler states how often its message comes and how soon it must be finished:
+
+    rt_process Reflex, mailbox: 4, memory: 1.kb do
+      on {:touch, x: 0..4095}, every: 4.ms, deadline: 100.us do
+        act :ack, x
+      end
+    end
+
+- **Time is part of the language.** The compiler works out the longest possible running time of every handler
+  and refuses a program that cannot meet its deadlines. In C and Python you find out by testing.
+- **Overload has a defined outcome.** A full mailbox drops its oldest message, and `after_deadline` says what
+  happens to work that would finish late.
+- **Two cores without locks in the program.** Processes share no memory; `core: 1` moves one to the other core.
+- **Whole classes of bugs cannot be written.** No pointers, heap, garbage collector, unbounded loops or
+  recursion. Memory use is fixed at compile time.
+- **Plain code can still be fast.** Pulse compiles to C. Given a range such as `0..4095`, the compiler replaces
+  costly divisions itself.
+
+What you give up: whole numbers only, fixed loop limits and almost no libraries, so networking, text and
+floating point stay in C or Python. The time bounds rest on costs measured per chip: a strong check, not a
+mathematical proof, and cautious enough to refuse some programs that would have fitted. Carefully written C
+remains the speed ceiling.
+
 ## Main results
 
 | | |
