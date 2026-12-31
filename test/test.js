@@ -68,3 +68,4 @@ console.log(`ok  the compiler refused all ${bad.length} unsafe programs`);
 }
 require('./ext');
 require('./range');
+require('./contract');

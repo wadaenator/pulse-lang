@@ -42,6 +42,30 @@ floating point stay in C or Python. The time bounds rest on costs measured per c
 mathematical proof, and cautious enough to refuse some programs that would have fitted. Carefully written C
 remains the speed ceiling.
 
+## Contracts
+
+A function can state what it needs and what it promises, and an output can have a range. The compiler proves all
+of it before the program runs, or refuses the program; nothing is left to check at run time.
+
+    output :duty: 0..255, to: pin(4)
+
+    fn mix(s, j) do
+      requires s >= 0 and s < 1048573 and j >= 0 and j < 1000
+      ensures result >= 0 and result < 1048573
+      return (s * 33 + s / 32 + j) % 1048573
+    end
+
+- `requires` must hold at every call, `ensures` for every value the `requires` allow. A contract can use the
+  function's values, other functions and, in `ensures`, `result`.
+- An `act :duty, x` is refused unless `x` is proven to stay in 0..255.
+- The proof follows value ranges through the program; if that does not settle it and there are at most about a
+  million cases, the compiler tries every one. A false promise is refused with an example: `for s = 856748,
+  j = 0 the result is 1036559`. A true promise that it cannot prove is refused too.
+
+The idea comes from verified languages such as [Rattle](https://github.com/anthropics/rattle). The strength does
+not: Rattle's proofs are machine-checked down to the executable, while Pulse relies on its own compiler being
+right, which is tested with random programs (`test/contract.js`, `test/range.js`).
+
 ## Main results
 
 | | |

@@ -108,17 +108,19 @@
         inputs.push({ m: pat.m, fields: pat.a, ranges: pat.r, ...d, every, low, line: t.line }); continue;
       }
       if (at('id') && peek().v === 'output') {  // output :name, to: device [, active: low]
-        const t = next(), a = want('atom'); let d = null, low = false;
+        const t = next(), a = want('atom'), r = range(); let d = null, low = false;
         while (opt(',')) { const k = want('id'); want(':');
           if (k.v === 'to') d = device(); else if (k.v === 'active') { const v = want('id').v; if (v !== 'low' && v !== 'high') fail(k, 'active must be low or high'); low = v === 'low'; } else fail(k, `unknown option "${k.v}" for an output. Allowed: to, active`); }
         if (!d) fail(t, `the output :${a.v} needs a device, such as to: pin(4)`);
-        outputs.push({ name: a.v, ...d, low, line: t.line }); continue;
+        outputs.push({ name: a.v, ...d, low, range: r, line: t.line }); continue;
       }
       if (at('fn')) {   // fn name(a, b) do ... return expr end : no state, no actions, no recursion
         const t = next(), name = want('id').v, params = []; want('(');
         if (!at(')')) { params.push(want('id').v); while (opt(',')) params.push(want('id').v); } want(')'); want('do');
+        const req = [], ens = [];   // contracts: requires <condition on the values>, ensures <condition on them and result>
+        while (at('id') && (peek().v === 'requires' || peek().v === 'ensures') && T[p + 1].k !== '=') { const w = next(), c = expr(); c.line = c.line || w.line; (w.v === 'requires' ? req : ens).push(c); }
         const body = block('return'); want('return'); const ret = expr(); want('end');
-        fns.push({ name, params, body, ret, line: t.line }); continue;
+        fns.push({ name, params, body, ret, req, ens, line: t.line }); continue;
       }
       const h = want('rt_process'), P = { name: want('id').v, line: h.line, state: [], neurons: [], on: [] };
       const o = options(['mailbox', 'memory', 'core']); want('do');
@@ -207,6 +209,8 @@
       if (P.used > P.memory) fail(P, `${P.name} needs ${P.used} bytes but its limit is ${P.memory}`);
     }
 
+    const show = e => e.t === 'num' ? `${e.v}` : e.t === 'now' ? 'now' : e.t === 'not' ? `not ${show(e.a)}` : e.t === 'var' ? e.n : e.t === 'idx' ? `${e.n}[${show(e.i)}]` : e.t === 'call' ? `${e.f}(${e.a.map(show).join(', ')})` : e.t === 'fcall' ? `${e.n}(${e.a.map(show).join(', ')})` : `${e.a.t === 'bin' && PRE(e.a.op) < PRE(e.op) ? `(${show(e.a)})` : show(e.a)} ${e.op} ${e.b.t === 'bin' && PRE(e.b.op) <= PRE(e.op) ? `(${show(e.b)})` : show(e.b)}`;
+    const PRE = o => [['or'], ['and'], ['|'], ['^'], ['&'], ['==', '!=', '<', '>', '<=', '>='], ['<<', '>>'], ['+', '-'], ['*', '/', '%']].findIndex(l => l.includes(o));
     // ---- value ranges ----
     // Follows the lowest and highest value every expression can have, through fns, loops, messages and state.
     // A declared range ({:sample, v: 0..1023}, state left: 0..40 = 0) is always kept: a value outside it is moved
@@ -221,7 +225,8 @@
     {
       const fnOf = {}; for (const F of procs.fns) fnOf[F.name] = F;
       const memo = new Map(), upTo = h => { let k = 1; while (k - 1 < h) k *= 2; return k - 1; };
-      let changed = false, wide = false;
+      let changed = false, wide = false, dry = false, broken = [];   // broken: requires that a call may not meet
+      const sure = r => r[0] > 0 || r[1] < 0, never = r => r[0] === 0 && r[1] === 0;
       const grow = (o, k, r) => { const n = join(o[k], r); if (!same(n, o[k])) { o[k] = wide ? FULL : n; changed = true; } };
       const bin = (op, a, b) => {
         const k = b[0] === b[1] ? b[0] : null;
@@ -235,6 +240,13 @@
           case '|': case '^': return a[0] >= 0 && b[0] >= 0 ? [0, upTo(Math.max(a[1], b[1]))] : FULL;
           case '<<': { if (k === null) return FULL; const m = 2 ** (k & 31); return fit(a[0] * m, a[1] * m); }
           case '>>': { if (k !== null) { const m = 2 ** (k & 31); return [Math.floor(a[0] / m), Math.floor(a[1] / m)]; } return a[0] >= 0 ? [0, a[1]] : [a[0], Math.max(a[1], -1)]; }
+          case '<': return a[1] < b[0] ? [1, 1] : a[0] >= b[1] ? [0, 0] : BIT;
+          case '<=': return a[1] <= b[0] ? [1, 1] : a[0] > b[1] ? [0, 0] : BIT;
+          case '>': return bin('<', b, a); case '>=': return bin('<=', b, a);
+          case '==': return k !== null && a[0] === a[1] && a[0] === k ? [1, 1] : a[1] < b[0] || b[1] < a[0] ? [0, 0] : BIT;
+          case '!=': { const q = bin('==', a, b); return [1 - q[1], 1 - q[0]]; }
+          case 'and': return sure(a) && sure(b) ? [1, 1] : never(a) || never(b) ? [0, 0] : BIT;
+          case 'or': return sure(a) || sure(b) ? [1, 1] : never(a) && never(b) ? [0, 0] : BIT;
         }
         return BIT;
       };
@@ -243,14 +255,18 @@
         switch (e.t) {
           case 'num': return [e.v | 0, e.v | 0];
           case 'now': return FULL;
-          case 'not': R(P, e.a, env); return BIT;
+          case 'not': { const a = R(P, e.a, env); return sure(a) ? [0, 0] : never(a) ? [1, 1] : BIT; }
           case 'var': return look(P, env, e.n);
           case 'idx': R(P, e.i, env); return look(P, new Map(), e.n);
           case 'call': { const [x, y] = e.a.map(a => R(P, a, env)); if (e.f === 'min') return [Math.min(x[0], y[0]), Math.min(x[1], y[1])]; if (e.f === 'max') return [Math.max(x[0], y[0]), Math.max(x[1], y[1])]; const m = Math.max(Math.abs(x[0]), Math.abs(x[1])); return x[0] === FULL[0] ? FULL : [x[0] >= 0 ? x[0] : x[1] <= 0 ? -x[1] : 0, m]; }
           case 'fcall': { const F = fnOf[e.n], a = e.a.map(x => R(P, x, env)); if (!F || a.length !== F.params.length || F.busy) return FULL;
+            const none = { sym: {} }, entry = new Map(F.params.map((n, i) => [n, a[i]]));
+            for (const c of F.req) if (!sure(R(none, c, entry))) broken.push({ line: e.line, F, c, a });
             const key = e.n + '|' + a.join('|'); if (memo.has(key)) return memo.get(key);
-            F.busy = true; const env2 = new Map(F.params.map((n, i) => [n, a[i]])); walkAll({ sym: {} }, F.body, env2); const r = R({ sym: {} }, F.ret, env2); F.busy = false; memo.set(key, r); return r; }
-          case 'bin': { const a = R(P, e.a, env), b = R(P, e.b, env); e.la = join(e.la, a); e.lb = join(e.lb, b); return bin(e.op, a, b); }
+            for (const c of F.req) narrow(none, c, entry, true);
+            F.busy = true; const env2 = new Map(entry); walkAll(none, F.body, env2); let r = R(none, F.ret, env2); F.busy = false;
+            entry.set('result', r); for (const c of F.ens) narrow(none, c, entry, true); r = entry.get('result'); memo.set(key, r); return r; }
+          case 'bin': { const a = R(P, e.a, env), b = R(P, e.b, env); if (!dry) { e.la = join(e.la, a); e.lb = join(e.lb, b); } return bin(e.op, a, b); }
         }
         return FULL;
       }
@@ -278,13 +294,18 @@
             for (let k = 0; ; k++) { const e = new Map(cur); e.set(s.i, [0, Math.max(0, s.n - 1)]); walkAll(P, s.b, e); const m = merge(cur, e); let stable = true; for (const [n, v] of m) if (!same(v, cur.get(n) || [0, 0])) { stable = false; if (k >= 3) m.set(n, FULL); } if (stable) { into(env, m); break; } cur = m; }
             break; }
           case 'spike': { R(P, s.i, env); R(P, s.e, env); const a = new Map(env); walkAll(P, s.b, a); into(env, merge(env, a)); break; }
-          case 'act': R(P, s.e, env); break;
+          case 'act': { const r = R(P, s.e, env); s.ar = join(s.ar, r); break; }
           case 'send': { const Q = find[s.to], h = Q && Q.h[s.msg.m]; s.msg.a.forEach((x, i) => { const r = R(P, x, env); if (h && h.got) grow(h.got, i, r); }); break; }
         }
       }
+      for (const F of procs.fns) {
+        const known = (e, ok) => { if (!e || typeof e !== 'object') return; if (e.t === 'now') fail(F, 'a contract cannot read now'); if (e.t === 'var' && !ok.includes(e.n)) fail(F, `the contract of ${F.name} uses "${e.n}", which is not one of its values${ok.includes('result') ? '' : ' (result is only known in ensures)'}`); for (const k in e) if (k !== 'line' && k !== 'la' && k !== 'lb') known(e[k], ok); };
+        if (F.ens.length && F.params.includes('result')) fail(F, 'result is the name of the returned value in ensures, so a value cannot have that name');
+        F.req.forEach(c => known(c, F.params)); F.ens.forEach(c => known(c, [...F.params, 'result']));
+      }
       for (const H of handlers) H.got = H.params.map(() => null);
       for (let pass = 0; ; pass++) {
-        changed = false; wide = pass >= 4; memo.clear();
+        changed = false; wide = pass >= 4; memo.clear(); broken = [];
         for (const H of handlers) {
           const P = procs[H.pid]; H.pr = H.params.map((n, i) => { const d = H.ranges[i], g = H.every ? FULL : H.got[i] || [0, 0]; return !d ? g : inside(g, d) ? g : d; });
           H.guard = H.params.map((n, i) => { const d = H.ranges[i]; return d && !inside(H.every ? FULL : H.got[i] || d, d) ? d : null; });
@@ -292,6 +313,19 @@
         }
         if (!changed) break;
       }
+      // Contracts. A requires must hold at every call; an ensures must hold for every value its requires allow.
+      const span = r => r[0] === r[1] ? `${r[0]}` : `${r[0]}..${r[1]}`;
+      const callFail = b => fail(b.line || b.F, `cannot prove that ${b.F.name} gets what it requires: ${show(b.c)}. Here ${b.F.params.map((n, i) => `${n} can be ${span(b.a[i])}`).join(', ')}`);
+      if (broken.length) callFail(broken[0]);
+      dry = true;
+      for (const F of procs.fns) {
+        F.open = []; if (!F.ens.length) continue;
+        memo.clear(); broken = []; const none = { sym: {} }, entry = new Map(F.params.map(n => [n, FULL])); for (const c of F.req) narrow(none, c, entry, true);
+        F.domain = F.params.map(n => entry.get(n)); const env = new Map(entry); walkAll(none, F.body, env); entry.set('result', R(none, F.ret, env));
+        if (broken.length) callFail(broken[0]);
+        F.open = F.ens.filter(c => !sure(R(none, c, entry))); F.proof = F.open.length ? null : 'ranges';
+      }
+      dry = false; memo.clear();
     }
     // x / c and x % c for a constant c > 0 and 0 <= x <= hi, without a divide: the quotient is (x * K) >> (32 + s).
     // With e = K * c - 2^(32 + s) >= 0 this is exact when e * hi < 2^(32 + s); BigInt keeps the check itself exact.
@@ -383,7 +417,9 @@
             if (d) return { f: (L, r) => { r.steps += n; r.out.push({ h: id, a: a.map(x => x.f(L, r)), delay: d }); }, c: `${pad}S += ${n}; p_send_after(${id}, ${d}, ${[0, 1, 2, 3].map(i => a[i] ? a[i].c : '0').join(', ')});\n`, n, k: { ['d' + id]: d } };
             return { f: (L, r) => { r.steps += n; r.out.push({ h: id, a: a.map(x => x.f(L, r)) }); }, c: `${pad}S += ${n}; p_send(${id}, ${[0, 1, 2, 3].map(i => a[i] ? a[i].c : '0').join(', ')});\n`, n, k: { [id]: 1 } };
           }
-          case 'act': { const e = E(s.e), n = e.n + COST.act; return { f: (L, r) => { r.steps += n; r.out.push({ act: s.id, a: e.f(L, r) }); }, c: `${pad}S += ${n}; p_act(${s.id}, ${e.c}); /* ${s.name} */\n`, n, k: { act: 1 } }; }
+          case 'act': { const O = outputs.find(o => o.name === s.name);
+            if (O && O.range && s.ar && !inside(s.ar, O.range)) fail(s, `cannot prove that :${s.name} stays in ${O.range[0]}..${O.range[1]}: ${show(s.e)} can be ${s.ar[0]}..${s.ar[1]}. Limit it first, for example with min and max`);
+            const e = E(s.e), n = e.n + COST.act; return { f: (L, r) => { r.steps += n; r.out.push({ act: s.id, a: e.f(L, r) }); }, c: `${pad}S += ${n}; p_act(${s.id}, ${e.c}); /* ${s.name} */\n`, n, k: { act: 1 } }; }
         }
       }
       const guard = [];
@@ -404,6 +440,18 @@
       const names = [...scope.keys()].filter(x => x !== '__ret');
       F.c = `static i32 fn_${F.name}(${F.params.map(x => 'i32 v_' + x).join(', ') || 'void'}) {\n  ${names.filter(x => !F.params.includes(x)).map(x => `i32 v_${x} = 0;`).join(' ')} i32 v___ret = 0;\n${(b.c + retE.c).replace(/S \+= \d+; /g, '')}  return v___ret;\n}\n`;
       FNS[F.name] = F;
+      if (F.open.length) {   // not settled by ranges: try every allowed value if there are few enough, else look for a counterexample
+        const holds = cs => { const sc = new Map(F.params.map((n, i) => [n, i])); sc.set('result', F.params.length); const f = cs.map((c, i) => gen(pseudo, null, [{ t: 'set', n: '__c' + i, e: c, line: F.line }], sc).f), at = cs.map((c, i) => sc.get('__c' + i)); return (v, res) => { const L = new Int32Array(sc.size); v.forEach((x, i) => { L[i] = x; }); L[F.params.length] = res; const r = { steps: 0 }; for (const g of f) g(L, r); return at.findIndex(i => L[i] === 0); }; };
+        const okIn = holds(F.req), okOut = holds(F.open), D = F.domain, total = D.reduce((a, d) => a * (d[1] - d[0] + 1), 1), run = v => F.f(v, { steps: 0 });
+        const bad = (v, i, res) => fail(F.open[i], `${F.name} does not ensure ${show(F.open[i])}: for ${F.params.map((n, k) => `${n} = ${v[k]}`).join(', ') || 'no values'} the result is ${res}`);
+        const test = v => { if (okIn(v, 0) >= 0) return; const res = run(v), i = okOut(v, res); if (i >= 0) bad(v, i, res); };
+        if (total <= 1 << 20 && total * F.n <= 1e8) { const v = D.map(d => d[0]); for (let k = 0; k < total; k++) { test(v); for (let i = 0; i < v.length; i++) { if (v[i] < D[i][1]) { v[i]++; break; } v[i] = D[i][0]; } } F.proof = `all ${total} cases`; }
+        else {
+          let x = 88172645; const rnd = () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return x >>> 0; }, one = d => { const w = d[1] - d[0] + 1, k = rnd() % 6; return k === 0 ? d[0] : k === 1 ? d[1] : k === 2 ? Math.max(d[0], Math.min(d[1], rnd() % 5 - 2)) : k === 3 ? Math.min(d[1], d[0] + rnd() % 100) : d[0] + rnd() % w; };
+          for (let k = 0, m = Math.min(20000, 2e7 / (F.n + 1)); k < m; k++) test(D.map(one));
+          fail(F.open[0], `cannot prove that ${F.name} ensures ${show(F.open[0])}. No counterexample was found, but there are too many cases to try them all: limit its values with requires, or promise less`);
+        }
+      }
     }
     for (const H of handlers) {
       const P = procs[H.pid], scope = new Map();
