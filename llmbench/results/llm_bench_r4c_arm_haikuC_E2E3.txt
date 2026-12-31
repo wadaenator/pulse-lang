@@ -1,0 +1,8 @@
+=== LLM BENCH ROUND 4 (two cores, Arm, 150 MHz, C and Pulse): 2 programs x 3 runs, printout 1 ===
+R c haiku E2 run1 OK 1188/1188 torn=0 stale=0 worst_answer_us=13 late=0 badpairs=0
+R c haiku E2 run2 OK 1188/1188 torn=0 stale=0 worst_answer_us=13 late=0 badpairs=0
+R c haiku E2 run3 OK 1188/1188 torn=0 stale=0 worst_answer_us=13 late=0 badpairs=0
+R c haiku E3 run1 OK 3840/3840 worst_us=1655 mean_us=865 late=0
+R c haiku E3 run2 OK 3840/3840 worst_us=1661 mean_us=865 late=0
+R c haiku E3 run3 OK 3840/3840 worst_us=1656 mean_us=865 late=0
+=== end === (unplug the board to run everything again)
