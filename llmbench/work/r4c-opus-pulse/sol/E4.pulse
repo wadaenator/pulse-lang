@@ -1,0 +1,77 @@
+# E4: touches answered at once on core 0. Samples alternate between
+# core 1 (whole G per handler) and a 4-stage pipeline on core 0 (250 rounds
+# per stage, so a touch never waits long). Overload: small mailboxes drop
+# the oldest waiting samples, after_deadline skips late work, and the
+# last core-0 stage checks the sample's age before acting.
+
+fn part(s0, j0) do
+  s = s0
+  repeat 250 as j do
+    s = (s * 33 + s / 32 + j0 + j) % 1048573
+  end
+  return s
+end
+
+rt_process Touch, mailbox: 8, memory: 1.kb do
+  on {:touch, x}, every: 4.ms, deadline: 100.us do
+    act :ack, x
+  end
+end
+
+rt_process Rx, mailbox: 32, memory: 2.kb do
+  on {:sample, id, v}, every: 250.us, deadline: 1.ms do
+    if id % 2 == 0 do
+      send WB, {:jb, id, v}
+    else
+      send A1, {:a1, id % 4096 + now * 4096, v}
+    end
+  end
+end
+
+rt_process WB, core: 1, mailbox: 64, memory: 4.kb do
+  on {:jb, id, v}, deadline: 18.ms do
+    s = part(v, 0)
+    s = part(s, 250)
+    s = part(s, 500)
+    s = part(s, 750)
+    act :out, (s % 1000) * 4096 + id % 4096
+  after_deadline
+    skip
+  end
+end
+
+rt_process A1, mailbox: 32, memory: 2.kb do
+  on {:a1, tag, v}, deadline: 12.ms do
+    send A2, {:a2, tag, part(v, 0)}
+  after_deadline
+    skip
+  end
+end
+
+rt_process A2, mailbox: 16, memory: 1.kb do
+  on {:a2, tag, s}, deadline: 15.ms do
+    send A3, {:a3, tag, part(s, 250)}
+  after_deadline
+    skip
+  end
+end
+
+rt_process A3, mailbox: 16, memory: 1.kb do
+  on {:a3, tag, s}, deadline: 16.ms do
+    send A4, {:a4, tag, part(s, 500)}
+  after_deadline
+    skip
+  end
+end
+
+rt_process A4, mailbox: 16, memory: 1.kb do
+  on {:a4, tag, s}, deadline: 17.ms do
+    r = part(s, 750)
+    t0 = tag >> 12
+    if now - t0 <= 17 do
+      act :out, (r % 1000) * 4096 + (tag & 4095)
+    end
+  after_deadline
+    skip
+  end
+end

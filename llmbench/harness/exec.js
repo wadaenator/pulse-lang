@@ -1,6 +1,6 @@
 // Runs one solution on the computer over a given list of events and returns its actions [[t_ms, name, value]].
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
-const PULSE = path.join(__dirname, '..', '..');
+const PULSE = path.join(__dirname, '..', '..', 'pulse');
 function run(lang, src, task, ev) {
   if (lang === 'pulse') {
     const { compile } = require(PULSE + '/compiler.js'), targets = require(PULSE + '/targets.js'), { Runtime } = require(PULSE + '/runtime.js');

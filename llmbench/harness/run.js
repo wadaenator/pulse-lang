@@ -3,7 +3,7 @@
 // Checks one solution against its task and logs the attempt. At most 5 attempts per task.
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const { ALL: T, trace, expected } = require('./tasks');
-const PULSE = require('path').join(__dirname, '..', '..'), MAX = 5;
+const PULSE = '/home/claude/pulse', MAX = 5;
 const [id, lang, file] = process.argv.slice(2);
 const task0 = T.find(t => t.id === id || t.name === id);
 const task = task0 && task0.forLang ? task0.forLang(lang) : task0; // round 4 sizes the work per language

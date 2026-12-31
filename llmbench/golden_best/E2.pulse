@@ -1,0 +1,52 @@
+# E2: core 1 computes; core 0 keeps the matching pair, so a query never waits.
+# One round of m(s, j) without a division. With y = x + 3, (y + 3 * (y >> 20)) >> 20 is exactly x / 1048573.
+# mm is always 1048573; as a parameter it lets the C compiler use one multiply-subtract.
+fn m(s, j, mm) do
+  x = s * 33 + (s >> 5) + j
+  y = x + 3
+  return x - ((y + (y >> 20) * 3) >> 20) * mm
+end
+
+fn ten(s0, j, mm) do
+  s = m(s0, j, mm)
+  s = m(s, j + 1, mm)
+  s = m(s, j + 2, mm)
+  s = m(s, j + 3, mm)
+  s = m(s, j + 4, mm)
+  s = m(s, j + 5, mm)
+  s = m(s, j + 6, mm)
+  s = m(s, j + 7, mm)
+  s = m(s, j + 8, mm)
+  return m(s, j + 9, mm)
+end
+
+fn rounds(v, mm) do
+  s = v
+  repeat 100 as i do
+    s = ten(s, i * 10, mm)
+  end
+  return s
+end
+
+rt_process Front, mailbox: 8, memory: 1.kb do
+  state n = 0
+  state total = 0
+  on {:sample, v}, every: 500.us, deadline: 1.ms do
+    send Counter, {:add, v}
+  end
+  on {:g, x}, deadline: 1.ms do
+    n = n + 1
+    total = total + x
+  end
+  on {:query}, every: 3.ms, deadline: 100.us do
+    act :n, n
+    act :total, total
+  end
+end
+
+rt_process Counter, core: 1, mailbox: 8, memory: 1.kb do
+  state mm = 1048573
+  on {:add, v}, deadline: 1.ms do
+    send Front, {:g, rounds(v, mm) % 1000}
+  end
+end

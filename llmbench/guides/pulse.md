@@ -30,16 +30,33 @@ Pulse is a small real-time language with ideas from Erlang. A program is a fixed
 - `repeat 20 as k do ... end` is the only loop. It runs exactly the given fixed number of times (at most 1,000), with `k` going from 0 upward. The count cannot come from a variable.
 - `act :name, expression` does an action. Actions leave when the handler finishes.
 - `send Process, {:name, value, ...}` sends a message to another process (or the same one). Messages sent by the program itself need no `every:`.
+- `send Process, {:name, value, ...} after 5.ms` sends the message later: it arrives 5 ms after the handler finishes. This is a timer. Each handler has room for one waiting timer message: a new one replaces the one still waiting. A handler fed only by timers runs at most once per its shortest delay, so a process may send to itself this way, which is how to split long work into pieces (a handler in process `Worker` does a part, then `send Worker, {:more} after 1.ms`) or to keep a regular tick going.
 - `skip` does nothing.
 
 ## Expressions
 
-Integers only (32 bits, wrapping on overflow). Operators: `+ - * / %`, comparisons `== != < > <= >=` (1 for true, 0 for false), `and`, `or`, `not`, and parentheses. `/` and `%` truncate toward zero; dividing by zero gives 0. Functions: `abs(x)`, `min(a, b)`, `max(a, b)`. `now` is the current time in milliseconds. A number can carry a unit, which converts it to milliseconds: `300.ms` is 300, `2.s` is 2000.
+Integers only (32 bits, wrapping on overflow). Operators: `+ - * / %`, bit operations `& | ^` (and, or, exclusive or on bits) and `<< >>` (shift left and right; `>>` keeps the sign, the shift count uses its lowest 5 bits), comparisons `== != < > <= >=` (1 for true, 0 for false), `and`, `or`, `not`, and parentheses. `/` and `%` truncate toward zero; dividing by zero gives 0. Functions: `abs(x)`, `min(a, b)`, `max(a, b)`, and your own (below). Precedence from loosest to tightest: `or`, `and`, `|`, `^`, `&`, comparisons, `<< >>`, `+ -`, `* / %`. `now` is the current time in milliseconds. A number can carry a unit, which converts it to milliseconds: `300.ms` is 300, `2.s` is 2000.
+
+## Your own functions
+
+    fn clamp(x, lo, hi) do
+      y = x
+      if y < lo do
+        y = lo
+      end
+      if y > hi do
+        y = hi
+      end
+      return y
+    end
+
+- `fn name(a, b) do ... return expression end`, written outside any process, defines a function. The body may use its parameters, local variables, `if`, `repeat` and other functions, and must end with `return`; it cannot use state, `act`, `send` or `now` (pass the time in as a value).
+- A function can only call functions written above it, so there is no recursion. The compiler adds a function's longest running time to every call, so deadlines stay proven.
 
 ## Reserved words
 
-These cannot be used as names: `rt_process on state neuron spike do end if else repeat as act send skip after_deadline now abs min max and or not`.
+These cannot be used as names: `rt_process on state neuron spike do end if else repeat as act send skip after_deadline now abs min max and or not fn return`.
 
 ## Not available
 
-There are no functions you can define, no `while`, no `for` over a variable count, no strings, no floating point, no `return`. The compiler reports these and any deadline it cannot prove with the line number.
+There is no `while`, no `for` over a variable count, no recursion, no strings and no floating point. The compiler reports these and any deadline it cannot prove with the line number.

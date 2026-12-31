@@ -1,0 +1,22 @@
+# E3: core 0 only forwards samples (in order) into core 1's mailbox queue;
+# core 1 computes F and emits out in arrival order.
+
+fn f(v) do
+  s = v
+  repeat 400 as j do
+    s = (s * 33 + s / 32 + j) % 1048573
+  end
+  return s % 100000
+end
+
+rt_process Rx, mailbox: 64, memory: 4.kb do
+  on {:sample, v}, every: 625.us, burst: 32, deadline: 15.ms do
+    send Filter, {:job, v}
+  end
+end
+
+rt_process Filter, core: 1, mailbox: 64, memory: 4.kb do
+  on {:job, v}, deadline: 15.ms do
+    act :out, f(v)
+  end
+end

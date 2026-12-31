@@ -1,0 +1,64 @@
+# E1: split the 60000-round sum over two cores, combine on core 0.
+
+fn halfsum(b) do
+  acc = 0
+  repeat 30 as i do
+    repeat 1000 as k do
+      s = b + i * 1000 + k
+      s = (s * 33 + s / 32 + 7) % 1048573
+      s = (s * 33 + s / 32 + 7) % 1048573
+      acc = acc + s % 1009
+    end
+  end
+  return acc
+end
+
+rt_process Dispatch, mailbox: 8, memory: 1.kb do
+  state seq = 0
+  on {:block, base}, every: 25.ms, deadline: 25.ms do
+    send WorkA, {:wa, seq, base}
+    send WorkB, {:wb, seq, base + 30000}
+    seq = seq + 1
+  end
+end
+
+rt_process WorkA, mailbox: 4, memory: 1.kb do
+  on {:wa, sq, b}, deadline: 25.ms do
+    send Combine, {:ra, sq, halfsum(b)}
+  end
+end
+
+rt_process WorkB, core: 1, mailbox: 4, memory: 1.kb do
+  on {:wb, sq, b}, deadline: 25.ms do
+    send Combine, {:rb, sq, halfsum(b)}
+  end
+end
+
+rt_process Combine, mailbox: 8, memory: 1.kb do
+  state va[8] = 0
+  state vb[8] = 0
+  state ha[8] = 0
+  state hb[8] = 0
+
+  on {:ra, sq, v}, deadline: 25.ms do
+    i = sq % 8
+    if hb[i] == 1 do
+      act :sum, v + vb[i]
+      hb[i] = 0
+    else
+      va[i] = v
+      ha[i] = 1
+    end
+  end
+
+  on {:rb, sq, v}, deadline: 25.ms do
+    i = sq % 8
+    if ha[i] == 1 do
+      act :sum, va[i] + v
+      ha[i] = 0
+    else
+      vb[i] = v
+      hb[i] = 1
+    end
+  end
+end

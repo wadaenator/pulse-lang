@@ -1,0 +1,29 @@
+# E3: samples handed from core 0 to core 1 through messages; filtering on core 1
+# m(s, j) = (s*33 + s div 32 + j) mod 1048573
+
+fn mix(s, j) do
+  return (s * 33 + s / 32 + j) % 1048573
+end
+
+# F(v): s = v; for j = 0..399: s = m(s, j); F = s mod 100000
+fn fval(v) do
+  s = v
+  repeat 400 as j do
+    s = mix(s, j)
+  end
+  return s % 100000
+end
+
+# core 0: only receives samples and passes them on, in order
+rt_process Front, mailbox: 32, memory: 2.kb do
+  on {:sample, v}, every: 20.ms, burst: 32, deadline: 1.ms do
+    send Filt, {:item, v}
+  end
+end
+
+# core 1: filters each item in arrival order and outputs it
+rt_process Filt, core: 1, mailbox: 48, memory: 4.kb do
+  on {:item, v}, deadline: 15.ms do
+    act :out, fval(v)
+  end
+end

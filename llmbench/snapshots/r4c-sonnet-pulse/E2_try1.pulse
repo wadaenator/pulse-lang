@@ -1,0 +1,33 @@
+fn g(v) do
+  s = v
+  repeat 1000 as j do
+    s = (s * 33 + (s >> 5) + j) % 1048573
+  end
+  return s % 1000
+end
+
+rt_process Calc, core: 1, mailbox: 16, memory: 2.kb do
+  state n = 0
+  state total = 0
+
+  on {:sample, v}, every: 500.us, deadline: 2.ms do
+    n = n + 1
+    total = total + g(v)
+    send Keep, {:totals, n, total}
+  end
+end
+
+rt_process Keep, mailbox: 16, memory: 2.kb do
+  state kn = 0
+  state kt = 0
+
+  on {:totals, a, b}, deadline: 1.ms do
+    kn = a
+    kt = b
+  end
+
+  on {:query}, every: 3.ms, deadline: 100.us do
+    act :n, kn
+    act :total, kt
+  end
+end

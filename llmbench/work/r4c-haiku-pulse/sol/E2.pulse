@@ -1,0 +1,42 @@
+# E2: running totals; G computed on core 1, queries answered on core 0
+# m(s, j) = (s*33 + s div 32 + j) mod 1048573
+
+fn mix(s, j) do
+  return (s * 33 + s / 32 + j) % 1048573
+end
+
+# G(v): s = v; for j = 0..999: s = m(s, j); G = s mod 1000
+fn gval(v) do
+  s = v
+  repeat 1000 as j do
+    s = mix(s, j)
+  end
+  return s % 1000
+end
+
+# core 0: forwards samples to the worker, accumulates results, answers queries
+rt_process Acc, mailbox: 8, memory: 512.bytes do
+  state n_done = 0
+  state total = 0
+
+  on {:sample, v}, every: 500.us, deadline: 2.ms do
+    send Worker, {:calc, v}
+  end
+
+  on {:g, x}, deadline: 50.us do
+    n_done = n_done + 1
+    total = total + x
+  end
+
+  on {:query}, every: 3.ms, deadline: 100.us do
+    act :n, n_done
+    act :total, total
+  end
+end
+
+# core 1: computes G for each sample, in order
+rt_process Worker, core: 1, mailbox: 8, memory: 512.bytes do
+  on {:calc, v}, deadline: 1.ms do
+    send Acc, {:g, gval(v)}
+  end
+end

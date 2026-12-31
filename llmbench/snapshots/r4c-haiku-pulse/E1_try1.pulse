@@ -1,0 +1,72 @@
+# E1: one sum split over both cores
+# m(s, j) = (s*33 + s div 32 + j) mod 1048573; f(x) = m(m(x,7),7) mod 1009
+
+fn mix(s, j) do
+  return (s * 33 + s / 32 + j) % 1048573
+end
+
+fn pf(x) do
+  a = mix(x, 7)
+  b = mix(a, 7)
+  return b % 1009
+end
+
+rt_process Front, mailbox: 8, memory: 256.bytes do
+  on {:block, base}, every: 25.ms, deadline: 5.ms do
+    send Lo, {:lo, base}
+    send Hi, {:hi, base}
+  end
+end
+
+# first half of k = 0..59999 on core 0
+rt_process Lo, mailbox: 4, memory: 256.bytes do
+  on {:lo, base}, deadline: 20.ms do
+    acc = 0
+    repeat 300 as i do
+      repeat 100 as k do
+        acc = acc + pf(base + i * 100 + k)
+      end
+    end
+    send Comb, {:lo_part, acc}
+  end
+end
+
+# second half of k = 0..59999 on core 1
+rt_process Hi, core: 1, mailbox: 4, memory: 256.bytes do
+  on {:hi, base}, deadline: 20.ms do
+    acc = 0
+    repeat 300 as i do
+      repeat 100 as k do
+        acc = acc + pf(base + 30000 + i * 100 + k)
+      end
+    end
+    send Comb, {:hi_part, acc}
+  end
+end
+
+rt_process Comb, mailbox: 4, memory: 256.bytes do
+  state lo_s = 0
+  state hi_s = 0
+  state lo_have = 0
+  state hi_have = 0
+
+  on {:lo_part, s}, deadline: 2.ms do
+    lo_s = s
+    lo_have = 1
+    if hi_have == 1 do
+      act :sum, lo_s + hi_s
+      lo_have = 0
+      hi_have = 0
+    end
+  end
+
+  on {:hi_part, s}, deadline: 2.ms do
+    hi_s = s
+    hi_have = 1
+    if lo_have == 1 do
+      act :sum, lo_s + hi_s
+      lo_have = 0
+      hi_have = 0
+    end
+  end
+end

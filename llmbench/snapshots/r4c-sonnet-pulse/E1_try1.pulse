@@ -1,0 +1,53 @@
+fn m(s, j) do
+  return (s * 33 + (s >> 5) + j) % 1048573
+end
+
+fn chunk(start) do
+  t = 0
+  repeat 1000 as i do
+    t = t + m(m(start + i, 7), 7) % 1009
+  end
+  return t
+end
+
+fn half(start) do
+  t = 0
+  repeat 30 as c do
+    t = t + chunk(start + c * 1000)
+  end
+  return t
+end
+
+rt_process Split, mailbox: 4, memory: 1.kb do
+  on {:block, base}, every: 25.ms, deadline: 1.ms do
+    send Low, {:low, base}
+    send High, {:high, base + 30000}
+  end
+end
+
+rt_process Low, mailbox: 4, memory: 1.kb do
+  on {:low, b}, deadline: 22.ms do
+    send Join, {:part, half(b)}
+  end
+end
+
+rt_process High, core: 1, mailbox: 4, memory: 1.kb do
+  on {:high, b}, deadline: 22.ms do
+    send Join, {:part, half(b)}
+  end
+end
+
+rt_process Join, mailbox: 4, memory: 1.kb do
+  state count = 0
+  state total = 0
+
+  on {:part, p}, deadline: 2.ms do
+    total = total + p
+    count = count + 1
+    if count == 2 do
+      act :sum, total
+      total = 0
+      count = 0
+    end
+  end
+end

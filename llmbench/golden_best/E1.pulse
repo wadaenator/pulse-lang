@@ -1,0 +1,54 @@
+# E1: each core sums half. x mod 1009 is summed as (sum of x) - 1009 * (sum of x / 1009), wrapping.
+# One round of m(s, j) without a division. With y = x + 3, (y + 3 * (y >> 20)) >> 20 is exactly x / 1048573.
+# mm is always 1048573; as a parameter it lets the C compiler use one multiply-subtract.
+fn m(s, j, mm) do
+  x = s * 33 + (s >> 5) + j
+  y = x + 3
+  return x - ((y + (y >> 20) * 3) >> 20) * mm
+end
+
+fn part(from, mm) do
+  a = 0
+  q = 0
+  repeat 30 as h do
+    b = from + h * 1000
+    repeat 1000 as i do
+      s = m(m(b + i, 7, mm), 7, mm)
+      a = a + s
+      q = q + s / 1009
+    end
+  end
+  return a - q * 1009
+end
+
+rt_process Main, mailbox: 4, memory: 1.kb do
+  state acc = 0
+  state have = 0
+  on {:block, base}, every: 25.ms, deadline: 25.ms do
+    send High, {:half2, base + 30000}
+    send Low, {:half, base}
+  end
+  on {:part, s}, deadline: 25.ms do
+    acc = acc + s
+    have = have + 1
+    if have == 2 do
+      act :sum, acc
+      acc = 0
+      have = 0
+    end
+  end
+end
+
+rt_process Low, mailbox: 2, memory: 1.kb do
+  state mm = 1048573
+  on {:half, from}, deadline: 24.ms do
+    send Main, {:part, part(from, mm)}
+  end
+end
+
+rt_process High, core: 1, mailbox: 2, memory: 1.kb do
+  state mm = 1048573
+  on {:half2, from}, deadline: 24.ms do
+    send Main, {:part, part(from, mm)}
+  end
+end

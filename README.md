@@ -74,6 +74,7 @@ right, which is tested with random programs (`test/contract.js`, `test/range.js`
 | Energy per cat per tick | 64 nJ on Arm, 69 nJ on RISC-V, rising in a straight line up to 32 cats |
 | Against MicroPython native code, same Arm core | about 220 times less energy and 180 times less compute time per tick |
 | Worst reflex bound proved by the compiler | 26.5 µs (Arm), 29.8 µs (RISC-V), against a 5 ms deadline |
+| Model-written programs on Arm, one benchmark round | Pulse 157–163 ns, C 280–313 ns, C tuned by hand 200 ns; C stays faster for very short messages |
 | Scheduler dispatch | 733 cycles worst case, independent of how full the queue is |
 
 ## Live page

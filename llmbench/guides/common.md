@@ -12,6 +12,6 @@ Each task describes a small real-time controller. Your program receives **messag
 
 To test a solution, run from your working folder:
 
-    node <repo>/llmbench/harness/run.js <task number> <language> <file>
+    node /home/claude/llmbench/harness/run.js <task number> <language> <file>
 
-for example `node <repo>/llmbench/harness/run.js 01 python sol/01.py`. You have **5 test runs per task**. Each failed run tells you why it failed. A task that passed cannot be retried.
+for example `node /home/claude/llmbench/harness/run.js 01 python sol/01.py`. You have **5 test runs per task**. Each failed run tells you why it failed. A task that passed cannot be retried.

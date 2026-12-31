@@ -1,0 +1,44 @@
+# E1: each core sums half.
+fn m(s, j) do
+  return (s * 33 + s / 32 + j) % 1048573
+end
+
+fn part(from) do
+  sum = 0
+  repeat 30 as h do
+    repeat 1000 as i do
+      sum = sum + m(m(from + h * 1000 + i, 7), 7) % 1009
+    end
+  end
+  return sum
+end
+
+rt_process Main, mailbox: 4, memory: 1.kb do
+  state acc = 0
+  state have = 0
+  on {:block, base: 0..100000}, every: 25.ms, deadline: 25.ms do
+    send High, {:half2, base + 30000}
+    send Low, {:half, base}
+  end
+  on {:part, s}, deadline: 25.ms do
+    acc = acc + s
+    have = have + 1
+    if have == 2 do
+      act :sum, acc
+      acc = 0
+      have = 0
+    end
+  end
+end
+
+rt_process Low, mailbox: 2, memory: 1.kb do
+  on {:half, from}, deadline: 24.ms do
+    send Main, {:part, part(from)}
+  end
+end
+
+rt_process High, core: 1, mailbox: 2, memory: 1.kb do
+  on {:half2, from}, deadline: 24.ms do
+    send Main, {:part, part(from)}
+  end
+end

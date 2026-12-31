@@ -1,0 +1,83 @@
+# E4: core 0 takes a job whenever it has fewer than two, and works on it in short pieces, so a touch never waits long.
+# Everything else goes to core 1, whose mailbox drops the oldest sample when it is full.
+fn m(s, j) do
+  return (s * 33 + s / 32 + j) % 1048573
+end
+
+fn rounds(v) do
+  s = v
+  repeat 1000 as j do
+    s = m(s, j)
+  end
+  return s
+end
+
+rt_process Touch, mailbox: 4, memory: 256.bytes do
+  on {:touch, x}, every: 4.ms, deadline: 100.us do
+    act :ack, x
+  end
+end
+
+rt_process Front, mailbox: 32, memory: 2.kb do
+  state jobs = 0
+  state slot = 0
+  on {:sample, id: 0..1000000, v: 0..1048572}, every: 1.ms, deadline: 1.ms do
+    if jobs < 2 do
+      jobs = jobs + 1
+      slot = 1 - slot
+      send Helper, {:start, slot, id, v}
+    else
+      send Worker, {:job, id, v}
+    end
+  end
+  on {:free}, deadline: 1.ms do
+    jobs = jobs - 1
+  end
+end
+
+rt_process Helper, mailbox: 32, memory: 2.kb do
+  state s0 = 0
+  state s1 = 0
+  state id0 = 0
+  state id1 = 0
+  on {:start, w, id, v}, deadline: 2.ms do
+    if w == 0 do
+      s0 = v
+      id0 = id
+    else
+      s1 = v
+      id1 = id
+    end
+    repeat 10 as k do
+      send Helper, {:piece, w, k}
+    end
+  end
+  on {:piece, w, k}, deadline: 10.ms do
+    s = s0
+    id = id0
+    if w == 1 do
+      s = s1
+      id = id1
+    end
+    repeat 100 as i do
+      s = m(s, k * 100 + i)
+    end
+    if w == 0 do
+      s0 = s
+    else
+      s1 = s
+    end
+    if k == 9 do
+      act :out, (s % 1000) * 4096 + (id & 4095)
+      send Front, {:free}
+    end
+  end
+end
+
+rt_process Worker, core: 1, mailbox: 64, memory: 4.kb do
+  on {:job, id, v}, deadline: 18.ms do
+    act :out, (rounds(v) % 1000) * 4096 + (id & 4095)
+  after_deadline
+    skip
+  end
+end

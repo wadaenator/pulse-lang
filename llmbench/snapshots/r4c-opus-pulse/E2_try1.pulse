@@ -1,0 +1,35 @@
+# E2: G on core 1; totals and queries owned by one process on core 0,
+# so N and TOTAL are always updated together and read consistently.
+
+fn g(v) do
+  s = v
+  repeat 1000 as j do
+    s = (s * 33 + s / 32 + j) % 1048573
+  end
+  return s % 1000
+end
+
+rt_process Main, mailbox: 32, memory: 2.kb do
+  state n = 0
+  state total = 0
+
+  on {:sample, v}, every: 500.us, deadline: 2.ms do
+    send Worker, {:calc, v}
+  end
+
+  on {:res, x}, deadline: 2.ms do
+    n = n + 1
+    total = total + x
+  end
+
+  on {:query}, every: 3.ms, deadline: 100.us do
+    act :n, n
+    act :total, total
+  end
+end
+
+rt_process Worker, core: 1, mailbox: 16, memory: 1.kb do
+  on {:calc, v}, deadline: 2.ms do
+    send Main, {:res, g(v)}
+  end
+end

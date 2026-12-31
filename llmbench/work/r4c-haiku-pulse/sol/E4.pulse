@@ -1,0 +1,39 @@
+# E4: overload. Touches are answered on core 0 at once; G runs on core 1.
+# Stale samples are skipped by after_deadline, so the newest are kept.
+# m(s, j) = (s*33 + s div 32 + j) mod 1048573
+
+fn mix(s, j) do
+  return (s * 33 + s / 32 + j) % 1048573
+end
+
+# G(v): s = v; for j = 0..999: s = m(s, j); G = s mod 1000
+fn gval(v) do
+  s = v
+  repeat 1000 as j do
+    s = mix(s, j)
+  end
+  return s % 1000
+end
+
+# core 0: receives samples and forwards them; declared rate keeps core 1 within 100%
+rt_process Front, mailbox: 8, memory: 512.bytes do
+  on {:sample, id, v}, every: 300.us, deadline: 1.ms do
+    send Worker, {:job, id, v}
+  end
+end
+
+# core 0: touches, answered at once
+rt_process Acker, mailbox: 4, memory: 256.bytes do
+  on {:touch, x}, every: 4.ms, deadline: 100.us do
+    act :ack, x
+  end
+end
+
+# core 1: computes G and outputs it, or drops the sample if it would be late
+rt_process Worker, core: 1, mailbox: 64, memory: 4.kb do
+  on {:job, id, v}, deadline: 20.ms do
+    act :out, gval(v) * 4096 + id % 4096
+  after_deadline
+    skip
+  end
+end

@@ -1,0 +1,36 @@
+# E3: the mailbox of a process on core 1 is the queue.
+# One round of m(s, j) without a division. With y = x + 3, (y + 3 * (y >> 20)) >> 20 is exactly x / 1048573.
+# mm is always 1048573; as a parameter it lets the C compiler use one multiply-subtract.
+fn m(s, j, mm) do
+  x = s * 33 + (s >> 5) + j
+  y = x + 3
+  return x - ((y + (y >> 20) * 3) >> 20) * mm
+end
+
+fn ten(s0, j, mm) do
+  s = m(s0, j, mm)
+  s = m(s, j + 1, mm)
+  s = m(s, j + 2, mm)
+  s = m(s, j + 3, mm)
+  s = m(s, j + 4, mm)
+  s = m(s, j + 5, mm)
+  s = m(s, j + 6, mm)
+  s = m(s, j + 7, mm)
+  s = m(s, j + 8, mm)
+  return m(s, j + 9, mm)
+end
+
+fn rounds(v, mm) do
+  s = v
+  repeat 40 as i do
+    s = ten(s, i * 10, mm)
+  end
+  return s
+end
+
+rt_process Filter, core: 1, mailbox: 40, memory: 2.kb do
+  state mm = 1048573
+  on {:sample, v}, every: 625.us, burst: 32, deadline: 15.ms do
+    act :out, rounds(v, mm) % 100000
+  end
+end
