@@ -94,7 +94,7 @@ right, which is tested with random programs (`test/contract.js`, `test/range.js`
 ## C code beside Pulse
 
 Pulse has no screens, sound, USB or radio, and will not get them: their timing varies, and every program would pay
-for that. Instead a program can pass values to C code of your own, and take messages from it:
+for that. Instead a program can pass values to C or C++ code of your own, and take messages from it:
 
     input {:key, code: 0..255}, from: extern, every: 20.ms
     output :place: 0..30, to: extern

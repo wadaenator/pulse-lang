@@ -32,6 +32,8 @@ int main(void) { pthread_t t; pthread_create(&t, 0, pulse, 0); int32_t k = 0; lo
   const user = more => `#include <stdio.h>\n#include "program.gen.h"\nstatic int n; int user(void);\nvoid pulse_out_place(int32_t v) { printf("%d ", (int)v); }\n${more}\nint user(void) { n++; return pulse_give_key(n < 200 ? 'a' : 'd'); }\n`;
   fs.writeFileSync(tmp + '/user.c', user('void pulse_out_gap(int32_t v) { (void)v; }')); gcc('cat', [tmp + '/host.c', tmp + '/user.c']);
   const v = execFileSync(tmp + '/cat').toString().trim().split(' ').map(Number); assert.strictEqual(v.length, 400); assert.strictEqual(Math.min(...v), 0); assert.strictEqual(v[399], 30); assert.strictEqual(v[0], 14);
+  fs.writeFileSync(tmp + '/user.cpp', fs.readFileSync(tmp + '/user.c', 'utf8').replace('int user(void);', 'extern "C" int user(void);')); execFileSync('gcc', ['-std=gnu11', '-O2', '-fwrapv', '-c', '-I', dir, '-I', tmp, '-o', tmp + '/host.o', tmp + '/host.c']); execFileSync('g++', ['-Wall', '-Wextra', '-Werror', '-I', tmp, '-o', tmp + '/catpp', tmp + '/user.cpp', tmp + '/host.o']);
+  assert.strictEqual(execFileSync(tmp + '/catpp').toString(), execFileSync(tmp + '/cat').toString(), 'C++ beside Pulse');
   fs.writeFileSync(tmp + '/user.c', user('')); assert.throws(() => gcc('cat', [tmp + '/host.c', tmp + '/user.c']), e => /pulse_out_gap/.test(e.stderr.toString()));
-  console.log('ok  the cat walks between C and Pulse, and a missing pulse_out_ function is a link error');
+  console.log('ok  the cat walks between C or C++ and Pulse, and a missing pulse_out_ function is a link error');
 }
